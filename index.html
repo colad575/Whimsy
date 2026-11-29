@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Whimsy House</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;overflow:hidden;background:#9edcfd}
+    body{font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,sans-serif}
+
+    /* The illustration fills the whole window (edges crop slightly if the window isn't 16:9) */
+    #house{display:block;width:100vw;height:100vh;height:100dvh;transition:opacity .25s}
+    #house.leaving{opacity:0}
+
+    .spot{cursor:pointer;outline:none}
+    .spot .area{fill:#fff;fill-opacity:0;stroke:#fff;stroke-opacity:0;stroke-width:5;
+      stroke-dasharray:14 10;transition:fill-opacity .25s,stroke-opacity .25s}
+    .spot:hover .area,.spot:focus-visible .area{fill-opacity:.2;stroke-opacity:.95}
+
+    .tag,.hint{position:fixed;pointer-events:none;background:#fff;color:#5c1f1f;font-weight:700;
+      border-radius:999px;box-shadow:0 4px 14px #0002;white-space:nowrap}
+    .tag{transform:translate(-50%,-120%);font-size:.9rem;padding:7px 14px;opacity:0;transition:opacity .15s}
+    .tag.on{opacity:1}
+    .hint{top:20px;left:50%;transform:translateX(-50%);font-size:.95rem;padding:9px 18px;transition:opacity .6s}
+    .hint.gone{opacity:0}
+  </style>
+</head>
+<body>
+  <!-- viewBox matches house.jpg at 2000×1125, so the outlines line up with the picture -->
+  <svg id="house" viewBox="0 0 2000 1125" preserveAspectRatio="xMidYMid slice"
+       role="group" aria-label="Illustration of a pink two-storey house with a mango tree and a gazebo. Each area opens its own page.">
+    <image href="house.jpg" x="0" y="0" width="2000" height="1125"/>
+
+    <g class="spot" data-room="tree" tabindex="0" role="link">
+      <polygon class="area" points="300,20 420,120 500,230 525,340 520,600 330,620 330,835 225,840 270,620 150,600 40,520 90,400 160,220"/>
+    </g>
+    <g class="spot" data-room="upLeft" tabindex="0" role="link">
+      <polygon class="area" points="525,285 990,285 990,372 832,505 512,505"/>
+    </g>
+    <g class="spot" data-room="upRight" tabindex="0" role="link">
+      <polygon class="area" points="1000,285 1470,285 1488,505 1162,505 1000,372"/>
+    </g>
+    <g class="spot" data-room="left" tabindex="0" role="link">
+      <polygon class="area" points="345,572 440,490 520,540 795,540 795,828 348,828"/>
+    </g>
+    <g class="spot" data-room="porch" tabindex="0" role="link">
+      <polygon class="area" points="995,372 1200,540 1192,800 805,800 798,540"/>
+    </g>
+    <g class="spot" data-room="right" tabindex="0" role="link">
+      <polygon class="area" points="1205,540 1475,540 1555,488 1660,572 1655,828 1205,828"/>
+    </g>
+    <g class="spot" data-room="hedge" tabindex="0" role="link">
+      <rect class="area" x="795" y="795" width="412" height="122" rx="40"/>
+    </g>
+    <g class="spot" data-room="gazebo" tabindex="0" role="link">
+      <polygon class="area" points="1595,730 1820,840 1790,1035 1600,1105 1400,1020 1375,840"/>
+    </g>
+  </svg>
+
+  <div class="hint" id="hint">Click a room to step inside</div>
+  <div class="tag" id="tag"></div>
+
+  <script src="rooms.js"></script>
+  <script>
+    const svg = document.getElementById("house"), tag = document.getElementById("tag"), hint = document.getElementById("hint");
+    const spots = [...document.querySelectorAll(".spot")];
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => hint.classList.add("gone"), 4000);
+
+    // Zoom the picture into the room, then open its page
+    function enter(key) {
+      const url = "room.html?r=" + key;
+      if (reduceMotion) { location.href = url; return; }
+      const from = [0, 0, 2000, 1125], to = ROOMS[key].box, start = performance.now(), dur = 650;
+      const ease = t => 1 - Math.pow(1 - t, 3);
+      tag.classList.remove("on");
+      (function step(now) {
+        const t = Math.min((now - start) / dur, 1), e = ease(t);
+        svg.setAttribute("viewBox", from.map((f, i) => f + (to[i] - f) * e).join(" "));
+        if (t < 1) requestAnimationFrame(step);
+        else { svg.classList.add("leaving"); setTimeout(() => location.href = url, 200); }
+      })(start);
+    }
+
+    function showTag(spot) {
+      const b = spot.getBoundingClientRect();
+      tag.textContent = ROOMS[spot.dataset.room].title;
+      tag.style.left = (b.left + b.width / 2) + "px";
+      tag.style.top = Math.max(b.top, 50) + "px";
+      tag.classList.add("on");
+      hint.classList.add("gone");
+    }
+    const hideTag = () => tag.classList.remove("on");
+
+    spots.forEach(s => {
+      s.setAttribute("aria-label", ROOMS[s.dataset.room].title);
+      s.addEventListener("click", () => enter(s.dataset.room));
+      s.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enter(s.dataset.room); }
+      });
+      s.addEventListener("mouseenter", () => showTag(s));
+      s.addEventListener("focus", () => showTag(s));
+      s.addEventListener("mouseleave", hideTag);
+      s.addEventListener("blur", hideTag);
+    });
+
+    // Coming back with the browser's Back button: reset the zoom
+    addEventListener("pageshow", () => { svg.setAttribute("viewBox", "0 0 2000 1125"); svg.classList.remove("leaving"); });
+  </script>
+</body>
+</html>
