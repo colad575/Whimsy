@@ -1,2 +1,3 @@
 # Whimsy
-this for ma school whimsy project. gang gang
+Major Studio Sem 1
+
