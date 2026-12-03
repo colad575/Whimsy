@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Whimsy House</title>
+  <style>
+    :root{
+      --ink:#4a2a3a; --muted:#8a6577; --pink:#e9bcd3; --rose:#c4568a; --roof:#5c1f1f;
+      --sky:#9edcfd; --grass:#6f8b47;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:#fdf3f8;color:var(--ink);
+      font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,sans-serif}
+    .wrap{max-width:1280px;margin:auto;padding:24px 16px 48px}
+    header{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+    h1{margin:0;font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:-.02em;color:var(--roof)}
+    header p{margin:4px 0 0;color:var(--muted)}
+
+    /* The illustration + clickable areas */
+    .scene{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 14px 40px #5c1f1f22;background:var(--sky)}
+    .scene svg{display:block;width:100%;height:auto}
+
+    .spot{cursor:pointer;outline:none}
+    .spot .area{fill:#fff;fill-opacity:0;stroke:#fff;stroke-opacity:0;stroke-width:5;
+      stroke-dasharray:14 10;transition:fill-opacity .25s,stroke-opacity .25s}
+    .spot:hover .area,.spot:focus-visible .area,.show-all .spot .area{fill-opacity:.18;stroke-opacity:.95}
+    .spot.selected .area{fill:#fff3c4;fill-opacity:.35;stroke:#fff;stroke-opacity:1;stroke-dasharray:none;stroke-width:7}
+
+    /* Floating label that follows the hovered area */
+    .tag{position:absolute;pointer-events:none;transform:translate(-50%,-120%);background:#fff;color:var(--roof);
+      font-weight:700;font-size:.85rem;padding:6px 12px;border-radius:999px;box-shadow:0 4px 14px #0002;
+      white-space:nowrap;opacity:0;transition:opacity .15s}
+    .tag.on{opacity:1}
+
+    /* Info panel */
+    .panel{margin-top:20px;display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:start;
+      background:#fff;border-radius:20px;padding:24px;box-shadow:0 10px 30px #c4568a1a}
+    .panel .emoji{font-size:3.2rem;line-height:1;grid-row:span 3}
+    .panel h2{margin:0;font-size:1.6rem;color:var(--rose)}
+    .panel p{margin:0;line-height:1.6;color:var(--muted);max-width:70ch}
+    .panel ul{margin:4px 0 0;padding-left:20px;line-height:1.8}
+
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+    button{font:inherit;cursor:pointer}
+    .chip{border:2px solid var(--pink);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font-size:.9rem}
+    .chip:hover{background:#fbe6f0}
+    .chip[aria-pressed="true"]{background:var(--pink);border-color:var(--rose)}
+    .toggle{border:0;background:var(--roof);color:#fff;border-radius:999px;padding:9px 16px;font-size:.88rem;font-weight:650}
+    .toggle[aria-pressed="true"]{background:var(--rose)}
+
+    @media(max-width:640px){.panel{grid-template-columns:1fr}.panel .emoji{grid-row:auto}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Whimsy House</h1>
+        <p>Hover to explore, click to step inside.</p>
+      </div>
+      <button class="toggle" id="showAll" aria-pressed="false">Show all areas</button>
+    </header>
+
+    <div class="scene" id="scene">
+      <!-- viewBox matches the illustration at 2000×1125, so the coordinates below line up with the picture -->
+      <svg viewBox="0 0 2000 1125" role="group" aria-label="Illustration of a pink two-storey house with a mango tree and a gazebo. Each area is clickable.">
+        <image href="house.jpg" x="0" y="0" width="2000" height="1125"/>
+
+        <g class="spot" data-room="tree" tabindex="0" role="button" aria-label="Mango tree">
+          <polygon class="area" points="300,20 420,120 500,230 525,340 520,600 330,620 330,835 225,840 270,620 150,600 40,520 90,400 160,220"/>
+        </g>
+
+        <g class="spot" data-room="upLeft" tabindex="0" role="button" aria-label="Upstairs left room">
+          <polygon class="area" points="525,285 990,285 990,372 832,505 512,505"/>
+        </g>
+
+        <g class="spot" data-room="upRight" tabindex="0" role="button" aria-label="Upstairs right room">
+          <polygon class="area" points="1000,285 1470,285 1488,505 1162,505 1000,372"/>
+        </g>
+
+        <g class="spot" data-room="left" tabindex="0" role="button" aria-label="Left wing">
+          <polygon class="area" points="345,572 440,490 520,540 795,540 795,828 348,828"/>
+        </g>
+
+        <g class="spot" data-room="porch" tabindex="0" role="button" aria-label="Front porch">
+          <polygon class="area" points="995,372 1200,540 1192,800 805,800 798,540"/>
+        </g>
+
+        <g class="spot" data-room="right" tabindex="0" role="button" aria-label="Right wing">
+          <polygon class="area" points="1205,540 1475,540 1555,488 1660,572 1655,828 1205,828"/>
+        </g>
+
+        <g class="spot" data-room="hedge" tabindex="0" role="button" aria-label="Hedge garden">
+          <rect class="area" x="795" y="795" width="412" height="122" rx="40"/>
+        </g>
+
+        <g class="spot" data-room="gazebo" tabindex="0" role="button" aria-label="Gazebo">
+          <polygon class="area" points="1595,730 1820,840 1790,1035 1600,1105 1400,1020 1375,840"/>
+        </g>
+      </svg>
+      <div class="tag" id="tag"></div>
+    </div>
+
+    <section class="panel" aria-live="polite">
+      <div class="emoji" id="p-emoji">🏡</div>
+      <h2 id="p-title">Welcome to Whimsy House</h2>
+      <p id="p-text">A pink house under a mango tree. Click any part of the picture, or pick a place below.</p>
+      <ul id="p-list" hidden></ul>
+    </section>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <script>
+    // Edit this object to change what each area says.
+    const rooms = {
+      tree:    { emoji:"🥭", title:"The Mango Tree",      text:"Heavy with green, gold, and orange mangoes all summer long.", items:["Best climbing branch on the left","Shade for afternoon naps","Mangoes for everyone"] },
+      upLeft:  { emoji:"🛏️", title:"Upstairs Bedroom",    text:"A sunny room that opens onto the long balcony.",              items:["Four-poster bed","Window to the mango tree","Reading nook"] },
+      upRight: { emoji:"🎨", title:"Upstairs Studio",     text:"Where the drawings get made, with afternoon light on the balcony.", items:["Drawing desk","Shelves of sketchbooks","A view of the gazebo"] },
+      left:    { emoji:"🛋️", title:"The Sitting Room",    text:"The cool, quiet wing where guests are welcomed.",             items:["Carved wooden sofa","Family photographs","Tall shuttered windows"] },
+      porch:   { emoji:"🚪", title:"The Front Porch",     text:"White arches and twin pink staircases leading up to the door.", items:["Round rose window","Curved balustrade","Two staircases"] },
+      right:   { emoji:"🍲", title:"The Kitchen",         text:"Warm, busy, and always smelling of something good.",          items:["Big brass pots","Spice shelf","Back door to the garden"] },
+      hedge:   { emoji:"🌿", title:"The Hedge Garden",    text:"A tidy, leafy hedge guarding the front steps.",               items:["Trimmed every Sunday","Hides a lost ball or two"] },
+      gazebo:  { emoji:"☕", title:"The Gazebo",          text:"A tiled pavilion on dark pillars, made for evening tea.",     items:["Six carved pillars","Pink stone floor","Breezy at sunset"] },
+    };
+
+    const $ = id => document.getElementById(id);
+    const scene = $("scene"), tag = $("tag");
+    const spots = [...document.querySelectorAll(".spot")];
+
+    // One button per area under the panel
+    for (const [key, r] of Object.entries(rooms)) {
+      const b = document.createElement("button");
+      b.className = "chip"; b.textContent = r.title.replace(/^The /, "");
+      b.dataset.room = key; b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => select(key));
+      $("chips").appendChild(b);
+    }
+
+    function select(key) {
+      const r = rooms[key];
+      spots.forEach(s => s.classList.toggle("selected", s.dataset.room === key));
+      $("p-emoji").textContent = r.emoji;
+      $("p-title").textContent = r.title;
+      $("p-text").textContent = r.text;
+      $("p-list").innerHTML = r.items.map(i => `<li>${i}</li>`).join("");
+      $("p-list").hidden = false;
+      document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.room === key));
+    }
+
+    // Position the floating label at the top-centre of an area
+    function showTag(spot) {
+      const box = spot.getBoundingClientRect(), sc = scene.getBoundingClientRect();
+      tag.textContent = rooms[spot.dataset.room].title;
+      tag.style.left = (box.left + box.width / 2 - sc.left) + "px";
+      tag.style.top = Math.max(box.top - sc.top, 40) + "px";
+      tag.classList.add("on");
+    }
+    const hideTag = () => tag.classList.remove("on");
+
+    spots.forEach(s => {
+      s.addEventListener("click", () => select(s.dataset.room));
+      s.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(s.dataset.room); }
+      });
+      s.addEventListener("mouseenter", () => showTag(s));
+      s.addEventListener("focus", () => showTag(s));
+      s.addEventListener("mouseleave", hideTag);
+      s.addEventListener("blur", hideTag);
+    });
+
+    // "Show all areas" outlines every clickable region
+    $("showAll").addEventListener("click", e => {
+      const on = scene.classList.toggle("show-all");
+      e.currentTarget.setAttribute("aria-pressed", on);
+      e.currentTarget.textContent = on ? "Hide areas" : "Show all areas";
+    });
+  </script>
+</body>
+</html>
