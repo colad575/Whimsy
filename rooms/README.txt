@@ -1,11 +1,9 @@
 Put each room's artwork in this folder using these file names:
 
-  tree.jpg      The Mango Tree
   upLeft.jpg    Upstairs Bedroom
   upRight.jpg   Upstairs Studio
-  left.jpg      The Sitting Room
-  porch.jpg     The Front Porch
-  right.jpg     The Kitchen
+  left.jpg      The Bedroom          (added)
+  right.jpg     The Library          (added)
   hedge.jpg     The Hedge Garden
   gazebo.jpg    The Gazebo
 

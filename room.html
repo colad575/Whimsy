@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Whimsy House</title>
+  <title>Diya Colaco's Duniya</title>
   <style>
     *{box-sizing:border-box}
     html,body{margin:0;height:100%;overflow:hidden;background:#9edcfd}
@@ -45,7 +45,7 @@
     const room = ROOMS[key];
     const $ = id => document.getElementById(id);
 
-    document.title = room.title + " · Whimsy House";
+    document.title = room.title + " · Diya Colaco's Duniya";
     $("title").textContent = room.title;
 
     // Show the room's artwork if it exists; otherwise an enlarged crop of the house picture
@@ -58,9 +58,9 @@
     img.onerror = () => {
       $("stage").innerHTML =
         `<svg viewBox="${room.box.join(" ")}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${room.title}">
-           <image href="house.jpg" x="0" y="0" width="2000" height="1125"/>
+           <image href="${HOUSE.src}" x="0" y="0" width="${HOUSE.w}" height="${HOUSE.h}"/>
          </svg>`;
-      $("bg").style.backgroundImage = 'url("house.jpg")';
+      $("bg").style.backgroundImage = `url("${HOUSE.src}")`;
       $("soon").hidden = false;
     };
     img.src = room.art;

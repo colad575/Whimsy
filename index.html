@@ -3,84 +3,111 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Whimsy House</title>
+  <title>Diya Colaco's Duniya</title>
   <style>
     *{box-sizing:border-box}
-    html,body{margin:0;height:100%;overflow:hidden;background:#9edcfd}
+    html,body{margin:0;background:#a3dcfb;overflow-x:hidden}
     body{font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,sans-serif}
 
-    /* The illustration fills the whole window (edges crop slightly if the window isn't 16:9) */
-    #house{display:block;width:100vw;height:100vh;height:100dvh;transition:opacity .25s}
-    #house.leaving{opacity:0}
+    /* The illustration spans the full width; the page scrolls top to bottom */
+    .scene{position:relative;width:100%;transform-origin:0 0;
+      transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .25s}
+    .scene.leaving{opacity:0}
+    #house{display:block;width:100%;height:auto;position:relative;z-index:2}
+
+    /* Drifting clouds, layered over the sky (they never block clicks) */
+    .clouds{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+    .cloud{position:absolute;left:0;width:var(--w);opacity:var(--o,.9);
+      animation:drift var(--d) linear infinite;animation-delay:var(--delay)}
+    .cloud svg{display:block;width:100%;height:auto}
+    @keyframes drift{from{transform:translateX(-110%)}to{transform:translateX(100vw)}}
+    @media (prefers-reduced-motion: reduce){.cloud{animation:none;transform:translateX(var(--rest,20vw))}}
 
     .spot{cursor:pointer;outline:none}
     .spot .area{fill:#fff;fill-opacity:0;stroke:#fff;stroke-opacity:0;stroke-width:5;
       stroke-dasharray:14 10;transition:fill-opacity .25s,stroke-opacity .25s}
     .spot:hover .area,.spot:focus-visible .area{fill-opacity:.2;stroke-opacity:.95}
 
-    .tag,.hint{position:fixed;pointer-events:none;background:#fff;color:#5c1f1f;font-weight:700;
+    .tag,.hint{position:fixed;z-index:10;pointer-events:none;background:#fff;color:#5c1f1f;font-weight:700;
       border-radius:999px;box-shadow:0 4px 14px #0002;white-space:nowrap}
     .tag{transform:translate(-50%,-120%);font-size:.9rem;padding:7px 14px;opacity:0;transition:opacity .15s}
     .tag.on{opacity:1}
-    .hint{top:20px;left:50%;transform:translateX(-50%);font-size:.95rem;padding:9px 18px;transition:opacity .6s}
+    .hint{bottom:20px;left:50%;transform:translateX(-50%);font-size:.95rem;padding:9px 18px;transition:opacity .6s}
     .hint.gone{opacity:0}
   </style>
 </head>
 <body>
-  <!-- viewBox matches house.jpg at 2000×1125, so the outlines line up with the picture -->
-  <svg id="house" viewBox="0 0 2000 1125" preserveAspectRatio="xMidYMid slice"
-       role="group" aria-label="Illustration of a pink two-storey house with a mango tree and a gazebo. Each area opens its own page.">
-    <image href="house.jpg" x="0" y="0" width="2000" height="1125"/>
-
-    <g class="spot" data-room="tree" tabindex="0" role="link">
-      <polygon class="area" points="300,20 420,120 500,230 525,340 520,600 330,620 330,835 225,840 270,620 150,600 40,520 90,400 160,220"/>
-    </g>
-    <g class="spot" data-room="upLeft" tabindex="0" role="link">
-      <polygon class="area" points="525,285 990,285 990,372 832,505 512,505"/>
-    </g>
-    <g class="spot" data-room="upRight" tabindex="0" role="link">
-      <polygon class="area" points="1000,285 1470,285 1488,505 1162,505 1000,372"/>
-    </g>
-    <g class="spot" data-room="left" tabindex="0" role="link">
-      <polygon class="area" points="345,572 440,490 520,540 795,540 795,828 348,828"/>
-    </g>
-    <g class="spot" data-room="porch" tabindex="0" role="link">
-      <polygon class="area" points="995,372 1200,540 1192,800 805,800 798,540"/>
-    </g>
-    <g class="spot" data-room="right" tabindex="0" role="link">
-      <polygon class="area" points="1205,540 1475,540 1555,488 1660,572 1655,828 1205,828"/>
-    </g>
-    <g class="spot" data-room="hedge" tabindex="0" role="link">
-      <rect class="area" x="795" y="795" width="412" height="122" rx="40"/>
-    </g>
-    <g class="spot" data-room="gazebo" tabindex="0" role="link">
-      <polygon class="area" points="1595,730 1820,840 1790,1035 1600,1105 1400,1020 1375,840"/>
-    </g>
+  <!-- One cloud shape, reused by every drifting cloud -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="cloud" viewBox="0 0 300 120">
+      <path fill="#fff" d="M40 110 a38 38 0 0 1 8-75 a50 50 0 0 1 90-18 a42 42 0 0 1 72 12 a40 40 0 0 1 60 40 a32 32 0 0 1-12 41z"/>
+    </symbol>
   </svg>
 
-  <div class="hint" id="hint">Click a room to step inside</div>
+  <div class="scene" id="scene">
+    <!-- viewBox matches house.jpg (scaled to 1932×1923), so the outlines line up with the picture -->
+    <svg id="house" viewBox="0 0 1932 1923"
+         role="group" aria-label="Diya Colaco's Duniya: a pink house on the clouds, among mango and coconut trees. Each room opens its own page.">
+      <image href="house.jpg" x="0" y="0" width="1932" height="1923"/>
+
+      <g class="spot" data-room="upLeft" tabindex="0" role="link">
+        <polygon class="area" points="515,1105 963,1105 963,1200 820,1320 495,1320"/>
+      </g>
+      <g class="spot" data-room="upRight" tabindex="0" role="link">
+        <polygon class="area" points="973,1105 1425,1105 1440,1320 1115,1320 973,1200"/>
+      </g>
+      <g class="spot" data-room="left" tabindex="0" role="link">
+        <polygon class="area" points="335,1385 420,1305 500,1350 775,1350 775,1610 335,1610"/>
+      </g>
+      <g class="spot" data-room="right" tabindex="0" role="link">
+        <polygon class="area" points="1165,1350 1430,1350 1500,1305 1600,1385 1600,1590 1165,1590"/>
+      </g>
+      <g class="spot" data-room="hedge" tabindex="0" role="link">
+        <rect class="area" x="765" y="1610" width="400" height="110" rx="35"/>
+      </g>
+      <g class="spot" data-room="gazebo" tabindex="0" role="link">
+        <polygon class="area" points="1540,1545 1755,1650 1720,1820 1550,1900 1355,1825 1330,1650"/>
+      </g>
+    </svg>
+
+    <!-- Each cloud: top = height on the page, --w = size, --d = time to cross, --delay = start offset, --o = opacity -->
+    <div class="clouds" aria-hidden="true">
+      <div class="cloud" style="top:2%;  --w:16vw;--d:95s; --delay:-20s;--o:.75"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
+      <div class="cloud" style="top:9%;  --w:24vw;--d:140s;--delay:-90s"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
+      <div class="cloud" style="top:17%; --w:12vw;--d:80s; --delay:-55s;--o:.6"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
+      <div class="cloud" style="top:24%; --w:20vw;--d:120s;--delay:-10s;--o:.85"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
+      <div class="cloud" style="top:33%; --w:14vw;--d:100s;--delay:-70s;--o:.7"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
+      <div class="cloud" style="top:88%; --w:22vw;--d:130s;--delay:-40s;--o:.9"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
+      <div class="cloud" style="top:94%; --w:15vw;--d:90s; --delay:-75s;--o:.8"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
+    </div>
+  </div>
+
+  <div class="hint" id="hint">Scroll down and click a room to step inside</div>
   <div class="tag" id="tag"></div>
 
   <script src="rooms.js"></script>
   <script>
-    const svg = document.getElementById("house"), tag = document.getElementById("tag"), hint = document.getElementById("hint");
+    const scene = document.getElementById("scene"), tag = document.getElementById("tag"), hint = document.getElementById("hint");
     const spots = [...document.querySelectorAll(".spot")];
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setTimeout(() => hint.classList.add("gone"), 4000);
+    setTimeout(() => hint.classList.add("gone"), 5000);
+    addEventListener("scroll", () => hint.classList.add("gone"), { once: true });
 
-    // Zoom the picture into the room, then open its page
+    // Zoom the page into the room so it fills the window, then open its page
     function enter(key) {
       const url = "room.html?r=" + key;
-      if (reduceMotion) { location.href = url; return; }
-      const from = [0, 0, 2000, 1125], to = ROOMS[key].box, start = performance.now(), dur = 650;
-      const ease = t => 1 - Math.pow(1 - t, 3);
       tag.classList.remove("on");
-      (function step(now) {
-        const t = Math.min((now - start) / dur, 1), e = ease(t);
-        svg.setAttribute("viewBox", from.map((f, i) => f + (to[i] - f) * e).join(" "));
-        if (t < 1) requestAnimationFrame(step);
-        else { svg.classList.add("leaving"); setTimeout(() => location.href = url, 200); }
-      })(start);
+      if (reduceMotion) { location.href = url; return; }
+
+      const sc = scene.getBoundingClientRect();
+      const k = sc.width / HOUSE.w;                       // image grid → screen pixels
+      const [bx, by, bw, bh] = ROOMS[key].box;
+      const s = Math.min(innerWidth / (bw * k), innerHeight / (bh * k));
+      const cx = (bx + bw / 2) * k, cy = (by + bh / 2) * k; // room centre inside the scene
+      const tx = innerWidth / 2 - sc.left - s * cx, ty = innerHeight / 2 - sc.top - s * cy;
+      scene.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+      setTimeout(() => scene.classList.add("leaving"), 550);
+      setTimeout(() => location.href = url, 750);
     }
 
     function showTag(spot) {
@@ -89,9 +116,9 @@
       tag.style.left = (b.left + b.width / 2) + "px";
       tag.style.top = Math.max(b.top, 50) + "px";
       tag.classList.add("on");
-      hint.classList.add("gone");
     }
     const hideTag = () => tag.classList.remove("on");
+    addEventListener("scroll", hideTag);
 
     spots.forEach(s => {
       s.setAttribute("aria-label", ROOMS[s.dataset.room].title);
@@ -105,8 +132,8 @@
       s.addEventListener("blur", hideTag);
     });
 
-    // Coming back with the browser's Back button: reset the zoom
-    addEventListener("pageshow", () => { svg.setAttribute("viewBox", "0 0 2000 1125"); svg.classList.remove("leaving"); });
+    // Coming back with the browser's Back button: undo the zoom
+    addEventListener("pageshow", () => { scene.style.transform = ""; scene.classList.remove("leaving"); });
   </script>
 </body>
 </html>
