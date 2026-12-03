@@ -50,6 +50,43 @@
          role="group" aria-label="Diya Colaco's Duniya: a pink house on the clouds, among mango and coconut trees. Each room opens its own page.">
       <image href="house.jpg" x="0" y="0" width="1932" height="1923"/>
 
+      <!-- Swaying trees: a copy of each tree area is laid over the picture and gently bent sideways,
+           more at the top than at the trunk. "scale" in each <animate> is how far it bends. -->
+      <defs>
+        <filter id="feather" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter>
+        <filter id="swayLeft" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse"
+                x="0" y="870" width="540" height="600" color-interpolation-filters="sRGB">
+          <feImage x="0" y="870" width="540" height="600" preserveAspectRatio="none" result="bend"
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='rgb(200,128,128)'/%3E%3Cstop offset='.2' stop-color='rgb(255,128,128)'/%3E%3Cstop offset='1' stop-color='rgb(128,128,128)'/%3E%3C/linearGradient%3E%3Crect width='10' height='10' fill='url(%23g)'/%3E%3C/svg%3E"/>
+          <feDisplacementMap in="SourceGraphic" in2="bend" scale="0" xChannelSelector="R" yChannelSelector="G">
+            <animate attributeName="scale" dur="7s" repeatCount="indefinite"
+              values="0;16;5;12;0;-6;0" keyTimes="0;.22;.4;.58;.78;.9;1" calcMode="spline"
+              keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1"/>
+          </feDisplacementMap>
+        </filter>
+        <filter id="swayRight" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse"
+                x="1370" y="860" width="562" height="600" color-interpolation-filters="sRGB">
+          <feImage x="1370" y="860" width="562" height="600" preserveAspectRatio="none" result="bend"
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='rgb(200,128,128)'/%3E%3Cstop offset='.2' stop-color='rgb(255,128,128)'/%3E%3Cstop offset='1' stop-color='rgb(128,128,128)'/%3E%3C/linearGradient%3E%3Crect width='10' height='10' fill='url(%23g)'/%3E%3C/svg%3E"/>
+          <feDisplacementMap in="SourceGraphic" in2="bend" scale="0" xChannelSelector="R" yChannelSelector="G">
+            <animate attributeName="scale" dur="8.5s" repeatCount="indefinite"
+              values="0;20;6;16;0;-8;0" keyTimes="0;.2;.38;.56;.76;.9;1" calcMode="spline"
+              keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1"/>
+          </feDisplacementMap>
+        </filter>
+        <!-- Outlines of the trees (kept clear of the house and the big cloud) -->
+        <mask id="treeLeft" maskUnits="userSpaceOnUse" x="0" y="850" width="560" height="640">
+          <polygon fill="#fff" filter="url(#feather)" points="10,1090 40,1060 85,1000 120,960 150,895 220,885 400,885 400,930 510,975 450,1090 455,1135 488,1140 488,1290 430,1295 325,1372 300,1390 260,1450 30,1450 5,1400"/>
+        </mask>
+        <mask id="treeRight" maskUnits="userSpaceOnUse" x="1350" y="850" width="582" height="620">
+          <polygon fill="#fff" filter="url(#feather)" points="1382,880 1932,880 1932,1440 1672,1440 1637,1400 1627,1390 1542,1310 1517,1295 1452,1290 1452,1130 1482,1100 1387,965"/>
+        </mask>
+      </defs>
+      <g class="trees" aria-hidden="true" pointer-events="none">
+        <g mask="url(#treeLeft)"><image href="house.jpg" width="1932" height="1923" filter="url(#swayLeft)"/></g>
+        <g mask="url(#treeRight)"><image href="house.jpg" width="1932" height="1923" filter="url(#swayRight)"/></g>
+      </g>
+
       <g class="spot" data-room="upLeft" tabindex="0" role="link">
         <polygon class="area" points="515,1105 963,1105 963,1200 820,1320 495,1320"/>
       </g>
@@ -90,6 +127,7 @@
     const scene = document.getElementById("scene"), tag = document.getElementById("tag"), hint = document.getElementById("hint");
     const spots = [...document.querySelectorAll(".spot")];
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) document.querySelectorAll("#house animate").forEach(a => a.remove()); // keep trees still
     setTimeout(() => hint.classList.add("gone"), 5000);
     addEventListener("scroll", () => hint.classList.add("gone"), { once: true });
 
