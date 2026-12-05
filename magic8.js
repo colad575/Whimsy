@@ -1,4 +1,5 @@
 // The living room: click the magic 8 ball on the shelf for a whimsical fortune to go and do.
+import { PENCIL_DEFS } from "./sketch.js";
 
 // Position on the living room artwork (rooms/living.jpg is 2560 × 1440)
 const ART = { w: 2560, h: 1440 };
@@ -50,9 +51,6 @@ const FORTUNES = [
 
 const css = `
   .lr-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  .lr-svg circle{pointer-events:all;cursor:pointer;fill:#fff;fill-opacity:0;stroke:#fff;stroke-opacity:0;stroke-width:5;
-    stroke-dasharray:12 9;transition:fill-opacity .25s,stroke-opacity .25s;outline:none}
-  .lr-svg circle:hover,.lr-svg circle:focus-visible{fill-opacity:.15;stroke-opacity:.95}
   .lr-hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font-weight:600;z-index:5;white-space:nowrap}
 
   dialog.popup.eight{background:transparent;box-shadow:none;padding:10px;width:auto;overflow:visible;text-align:center}
@@ -86,7 +84,7 @@ export function initMagic8(canvas) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", `0 0 ${ART.w} ${ART.h}`);
   svg.setAttribute("class", "lr-svg");
-  svg.innerHTML = `<circle cx="${BALL.cx}" cy="${BALL.cy}" r="${BALL.r}" tabindex="0" role="button" aria-label="Magic 8 ball: get a fortune"/>`;
+  svg.innerHTML = `${PENCIL_DEFS}<circle class="hotspot" cx="${BALL.cx}" cy="${BALL.cy}" r="${BALL.r}" tabindex="0" role="button" aria-label="Magic 8 ball: get a fortune"/>`;
   canvas.append(svg);
   const spot = svg.querySelector("circle");
 

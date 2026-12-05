@@ -1,6 +1,7 @@
 // The bedroom: click the closet to add an outfit worth remembering. The newest outfits hang in the closet,
 // the mannequin wears one, and the closet holds the full archive with dates and notes.
 import { isConfigured, listOutfits, addOutfit, outfitUrl } from "./outfits.js";
+import { PENCIL_DEFS } from "./sketch.js";
 
 // Positions on the bedroom artwork (rooms/bedroom.jpg is 2560 × 1440)
 const ART = { w: 2560, h: 1440 };
@@ -17,9 +18,6 @@ const fmtTime = iso => new Date(iso).toLocaleTimeString([], { hour: "numeric", m
 
 const css = `
   .bed-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  .bed-svg polygon{pointer-events:all;cursor:pointer;fill:#fff;fill-opacity:0;stroke:#fff;stroke-opacity:0;stroke-width:6;
-    stroke-dasharray:16 12;transition:fill-opacity .25s,stroke-opacity .25s;outline:none}
-  .bed-svg polygon:hover,.bed-svg polygon:focus-visible{fill-opacity:.12;stroke-opacity:.9}
 
   .mq{position:absolute;pointer-events:none;opacity:0;transition:opacity .6s}
   .mq.on{opacity:1}
@@ -72,9 +70,9 @@ export function initBedroomCloset(canvas) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", `0 0 ${ART.w} ${ART.h}`);
   svg.setAttribute("class", "bed-svg");
-  svg.innerHTML = `
-    <polygon class="closet-spot" points="${CLOSET}" tabindex="0" role="button" aria-label="Closet: outfits to remember"/>
-    <polygon class="mq-spot" points="${MANNEQUIN}" tabindex="0" role="button" aria-label="Mannequin"/>`;
+  svg.innerHTML = `${PENCIL_DEFS}
+    <polygon class="hotspot closet-spot" points="${CLOSET}" tabindex="0" role="button" aria-label="Closet: outfits to remember"/>
+    <polygon class="hotspot mq-spot" points="${MANNEQUIN}" tabindex="0" role="button" aria-label="Mannequin"/>`;
   const onActivate = (el, fn) => {
     el.addEventListener("click", fn);
     el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } });

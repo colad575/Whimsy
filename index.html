@@ -42,10 +42,11 @@
       .tree{animation:none}
     }
 
+    /* Rooms you can click: a light pink pencil-sketch outline appears on hover */
     .spot{cursor:pointer;outline:none}
-    .spot .area{fill:#fff;fill-opacity:0;stroke:#fff;stroke-opacity:0;stroke-width:5;
-      stroke-dasharray:14 10;transition:fill-opacity .25s,stroke-opacity .25s}
-    .spot:hover .area,.spot:focus-visible .area{fill-opacity:.2;stroke-opacity:.95}
+    .spot .area{fill:transparent;stroke:#ffc4da;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;
+      opacity:0;transition:opacity .25s;filter:url(#pencil)}
+    .spot:hover .area,.spot:focus-visible .area{opacity:1}
 
     .tag,.hint{position:fixed;z-index:10;pointer-events:none;background:#fff;color:#5c1f1f;font-weight:700;
       border-radius:999px;box-shadow:0 4px 14px #0002;white-space:nowrap}
@@ -71,6 +72,21 @@
     <!-- The house, on the 1920 × 2500 grid of the artwork -->
     <svg id="house" viewBox="0 0 1920 2500"
          role="group" aria-label="Diya Colaco's World of Whimsy: a pink house on a cloud, between a mango tree and coconut palms. Each room opens its own page.">
+      <!-- Pencil-sketch outline for the rooms (same as sketch.js) -->
+      <defs>
+        <filter id="pencil" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="2" result="wobble1"/>
+          <feDisplacementMap in="SourceGraphic" in2="wobble1" scale="8" xChannelSelector="R" yChannelSelector="G" result="line1"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.026" numOctaves="2" seed="9" result="wobble2"/>
+          <feDisplacementMap in="SourceGraphic" in2="wobble2" scale="11" xChannelSelector="G" yChannelSelector="R" result="line2"/>
+          <feFlood flood-color="#e58fb5" flood-opacity="0.55"/>
+          <feComposite in2="line2" operator="in" result="line2faint"/>
+          <feMerge result="lines"><feMergeNode in="line2faint"/><feMergeNode in="line1"/></feMerge>
+          <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="4" result="grain"/>
+          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.45" result="grainMask"/>
+          <feComposite in="lines" in2="grainMask" operator="in"/>
+        </filter>
+      </defs>
       <g aria-hidden="true">
         <image class="tree" href="layers/tree-left.webp"  x="63"   y="930" width="441" height="871"
                style="--ox:290px;--oy:1795px;--a:1.1deg;--d:7s"/>

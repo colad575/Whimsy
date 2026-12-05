@@ -18,3 +18,8 @@ dialog.popup .go:disabled{opacity:.5;cursor:default}
 dialog.popup .cancel{background:#fbe6f0;color:inherit}
 dialog.popup .status{min-height:1.3em;margin:12px 0 0;font-size:.9rem;font-weight:600}
 dialog.popup .status.err{color:#c0392b}
+
+/* Things you can click in a room: a light pink pencil-sketch outline appears on hover (filter in sketch.js) */
+.hotspot{pointer-events:all;cursor:pointer;fill:transparent;stroke:#ffc4da;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;
+  opacity:0;transition:opacity .25s;filter:url(#pencil);outline:none}
+.hotspot:hover,.hotspot:focus-visible{opacity:1}

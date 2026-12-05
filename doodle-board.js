@@ -1,5 +1,6 @@
 // The studio: click the easel to draw something whimsical; drawings get pinned to the board on the wall.
 import { isConfigured, listDoodles, addDoodle, doodleUrl } from "./doodles.js";
+import { PENCIL_DEFS } from "./sketch.js";
 
 // Positions on the studio artwork (rooms/studio.jpg is 2560 × 1440)
 const ART = { w: 2560, h: 1440 };
@@ -21,9 +22,6 @@ const fmtWhen = iso => new Date(iso).toLocaleString([], { weekday: "long", month
 
 const css = `
   .studio-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  .studio-svg polygon{pointer-events:all;cursor:pointer;fill:#fff;fill-opacity:0;stroke:#fff;stroke-opacity:0;stroke-width:6;
-    stroke-dasharray:16 12;transition:fill-opacity .25s,stroke-opacity .25s;outline:none}
-  .studio-svg polygon:hover,.studio-svg polygon:focus-visible{fill-opacity:.18;stroke-opacity:.95}
   .doodle-card{position:absolute;padding:0;border:0;background:#fffdf7;cursor:zoom-in;transform:rotate(var(--r));
     box-shadow:0 .15vw .5vw #5c1f1f33;transition:transform .2s}
   .doodle-card:hover,.doodle-card:focus-visible{transform:rotate(var(--r)) scale(1.12);z-index:2;outline:none}
@@ -60,7 +58,7 @@ export function initStudioBoard(canvas) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", `0 0 ${ART.w} ${ART.h}`);
   svg.setAttribute("class", "studio-svg");
-  svg.innerHTML = `<polygon points="${EASEL}" tabindex="0" role="button" aria-label="Easel: draw something whimsical"/>`;
+  svg.innerHTML = `${PENCIL_DEFS}<polygon class="hotspot" points="${EASEL}" tabindex="0" role="button" aria-label="Easel: draw something whimsical"/>`;
   const easel = svg.querySelector("polygon");
   easel.addEventListener("click", openDraw);
   easel.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDraw(); } });
