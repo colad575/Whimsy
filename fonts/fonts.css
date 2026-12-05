@@ -1,0 +1,10 @@
+/* Feronia (Feroniapi Medium Italic) by Peter Wiegel & Julienne Richard, Open Font License.
+   It has one style only, so it's declared as the normal style, and browsers are told not to fake a bold version. */
+@font-face{
+  font-family:"Feroniapi";
+  src:url("Feroniapi-MediumItalic.woff2") format("woff2");
+  font-weight:100 900;
+  font-style:normal;
+  font-display:swap;
+}
+body{font-synthesis:none}

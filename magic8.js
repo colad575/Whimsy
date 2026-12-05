@@ -69,7 +69,7 @@ const css = `
     transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
   /* the words sit in the wide top part of the triangle and shrink to fit */
   .eight .msg{position:absolute;left:22%;right:22%;top:5%;height:42%;display:flex;align-items:center;justify-content:center;
-    text-align:center;color:#e8efff;font-weight:800;line-height:1.18;text-transform:uppercase;letter-spacing:.02em;overflow:hidden}
+    text-align:center;color:#e8efff;font-weight:800;line-height:1.18;overflow:hidden}
   .eight .tri.hide{opacity:0;transform:translateY(18%) scale(.85)}
   .eight .ball.shake{animation:shake .7s cubic-bezier(.36,.07,.19,.97)}
   @keyframes shake{10%,90%{transform:translate(-4px,2px) rotate(-3deg)}20%,80%{transform:translate(7px,-3px) rotate(4deg)}
