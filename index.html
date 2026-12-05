@@ -6,22 +6,40 @@
   <title>Diya Colaco's Duniya</title>
   <style>
     *{box-sizing:border-box}
-    html,body{margin:0;background:#a3dcfb;overflow-x:hidden}
+    html,body{margin:0;background:#8fdfff;overflow-x:hidden}
     body{font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,sans-serif}
 
-    /* The illustration spans the full width; the page scrolls top to bottom */
-    .scene{position:relative;width:100%;transform-origin:0 0;
+    /* The artwork is 1920 × 2500: it fills the width of the window and the page scrolls top to bottom */
+    .scene{position:relative;width:100%;aspect-ratio:1920/2500;overflow:hidden;transform-origin:0 0;
       transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .25s}
     .scene.leaving{opacity:0}
-    #house{display:block;width:100%;height:auto;position:relative;z-index:2}
+    #house{position:absolute;inset:0;width:100%;height:100%;z-index:2}
 
-    /* Drifting clouds, layered over the sky (they never block clicks) */
-    .clouds{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
-    .cloud{position:absolute;left:0;width:var(--w);opacity:var(--o,.9);
+    /* Drifting clouds. Back clouds pass behind the house and trees, front clouds pass over everything.
+       Each cloud: top = height on the page, --w = size, --d = seconds to cross, --delay = start offset, --o = opacity */
+    .clouds{position:absolute;inset:0;pointer-events:none}
+    .clouds.back{z-index:1}
+    .clouds.front{z-index:3}
+    .cloud{position:absolute;left:0;width:var(--w);opacity:var(--o,1);
       animation:drift var(--d) linear infinite;animation-delay:var(--delay)}
-    .cloud svg{display:block;width:100%;height:auto}
-    @keyframes drift{from{transform:translateX(-110%)}to{transform:translateX(100vw)}}
-    @media (prefers-reduced-motion: reduce){.cloud{animation:none;transform:translateX(var(--rest,20vw))}}
+    .cloud img{display:block;width:100%;height:auto}
+    @keyframes drift{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
+
+    /* Trees sway gently, pivoting at the bottom of the trunk (--ox, --oy on the picture's grid) */
+    .tree{transform-box:view-box;transform-origin:var(--ox) var(--oy);
+      animation:sway var(--d) ease-in-out infinite;animation-delay:var(--delay,0s)}
+    @keyframes sway{
+      0%,100%{transform:rotate(0)}
+      30%{transform:rotate(var(--a))}
+      50%{transform:rotate(calc(var(--a) * .45))}
+      72%{transform:rotate(calc(var(--a) * .85))}
+      88%{transform:rotate(calc(var(--a) * -.3))}
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .cloud{animation:none;transform:translateX(var(--rest,20vw))}
+      .tree{animation:none}
+    }
 
     .spot{cursor:pointer;outline:none}
     .spot .area{fill:#fff;fill-opacity:0;stroke:#fff;stroke-opacity:0;stroke-width:5;
@@ -37,85 +55,48 @@
   </style>
 </head>
 <body>
-  <!-- One cloud shape, reused by every drifting cloud -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="cloud" viewBox="0 0 300 120">
-      <path fill="#fff" d="M40 110 a38 38 0 0 1 8-75 a50 50 0 0 1 90-18 a42 42 0 0 1 72 12 a40 40 0 0 1 60 40 a32 32 0 0 1-12 41z"/>
-    </symbol>
-  </svg>
-
   <div class="scene" id="scene">
-    <!-- viewBox matches house.jpg (scaled to 1932×1923), so the outlines line up with the picture -->
-    <svg id="house" viewBox="0 0 1932 1923"
-         role="group" aria-label="Diya Colaco's Duniya: a pink house on the clouds, among mango and coconut trees. Each room opens its own page.">
-      <image href="house.jpg" x="0" y="0" width="1932" height="1923"/>
+    <!-- Clouds behind the house -->
+    <div class="clouds back" aria-hidden="true">
+      <div class="cloud" style="top:3%;  --w:30vw;--d:190s;--delay:-40s; --o:.9; --rest:60vw"><img src="clouds/cloud-1.webp" alt=""></div>
+      <div class="cloud" style="top:16%; --w:22vw;--d:150s;--delay:-110s;--o:.8; --rest:5vw"><img src="clouds/cloud-3.webp" alt=""></div>
+      <div class="cloud" style="top:30%; --w:34vw;--d:220s;--delay:-150s;--o:.95;--rest:40vw"><img src="clouds/cloud-2.webp" alt=""></div>
+      <div class="cloud" style="top:44%; --w:26vw;--d:170s;--delay:-20s; --o:.85;--rest:70vw"><img src="clouds/cloud-1.webp" alt=""></div>
+      <div class="cloud" style="top:60%; --w:20vw;--d:140s;--delay:-90s; --o:.8; --rest:0vw"><img src="clouds/cloud-3.webp" alt=""></div>
+      <div class="cloud" style="top:80%; --w:28vw;--d:200s;--delay:-130s;--o:.9; --rest:10vw"><img src="clouds/cloud-2.webp" alt=""></div>
+      <div class="cloud" style="top:92%; --w:24vw;--d:160s;--delay:-60s; --o:.85;--rest:65vw"><img src="clouds/cloud-1.webp" alt=""></div>
+    </div>
 
-      <!-- Swaying trees: a copy of each tree area is laid over the picture and gently bent sideways,
-           more at the top than at the trunk. "scale" in each <animate> is how far it bends. -->
-      <defs>
-        <filter id="feather" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter>
-        <filter id="swayLeft" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse"
-                x="0" y="870" width="540" height="600" color-interpolation-filters="sRGB">
-          <feImage x="0" y="870" width="540" height="600" preserveAspectRatio="none" result="bend"
-            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='rgb(200,128,128)'/%3E%3Cstop offset='.2' stop-color='rgb(255,128,128)'/%3E%3Cstop offset='1' stop-color='rgb(128,128,128)'/%3E%3C/linearGradient%3E%3Crect width='10' height='10' fill='url(%23g)'/%3E%3C/svg%3E"/>
-          <feDisplacementMap in="SourceGraphic" in2="bend" scale="0" xChannelSelector="R" yChannelSelector="G">
-            <animate attributeName="scale" dur="7s" repeatCount="indefinite"
-              values="0;16;5;12;0;-6;0" keyTimes="0;.22;.4;.58;.78;.9;1" calcMode="spline"
-              keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1"/>
-          </feDisplacementMap>
-        </filter>
-        <filter id="swayRight" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse"
-                x="1370" y="860" width="562" height="600" color-interpolation-filters="sRGB">
-          <feImage x="1370" y="860" width="562" height="600" preserveAspectRatio="none" result="bend"
-            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='rgb(200,128,128)'/%3E%3Cstop offset='.2' stop-color='rgb(255,128,128)'/%3E%3Cstop offset='1' stop-color='rgb(128,128,128)'/%3E%3C/linearGradient%3E%3Crect width='10' height='10' fill='url(%23g)'/%3E%3C/svg%3E"/>
-          <feDisplacementMap in="SourceGraphic" in2="bend" scale="0" xChannelSelector="R" yChannelSelector="G">
-            <animate attributeName="scale" dur="8.5s" repeatCount="indefinite"
-              values="0;20;6;16;0;-8;0" keyTimes="0;.2;.38;.56;.76;.9;1" calcMode="spline"
-              keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1"/>
-          </feDisplacementMap>
-        </filter>
-        <!-- Outlines of the trees (kept clear of the house and the big cloud) -->
-        <mask id="treeLeft" maskUnits="userSpaceOnUse" x="0" y="850" width="560" height="640">
-          <polygon fill="#fff" filter="url(#feather)" points="10,1090 40,1060 85,1000 120,960 150,895 220,885 400,885 400,930 510,975 450,1090 455,1135 488,1140 488,1290 430,1295 325,1372 300,1390 260,1450 30,1450 5,1400"/>
-        </mask>
-        <mask id="treeRight" maskUnits="userSpaceOnUse" x="1350" y="850" width="582" height="620">
-          <polygon fill="#fff" filter="url(#feather)" points="1382,880 1932,880 1932,1440 1672,1440 1637,1400 1627,1390 1542,1310 1517,1295 1452,1290 1452,1130 1482,1100 1387,965"/>
-        </mask>
-      </defs>
-      <g class="trees" aria-hidden="true" pointer-events="none">
-        <g mask="url(#treeLeft)"><image href="house.jpg" width="1932" height="1923" filter="url(#swayLeft)"/></g>
-        <g mask="url(#treeRight)"><image href="house.jpg" width="1932" height="1923" filter="url(#swayRight)"/></g>
+    <!-- The house, on the 1920 × 2500 grid of the artwork -->
+    <svg id="house" viewBox="0 0 1920 2500"
+         role="group" aria-label="Diya Colaco's World of Whimsy: a pink house on a cloud, between a mango tree and coconut palms. Each room opens its own page.">
+      <g aria-hidden="true">
+        <image class="tree" href="layers/tree-left.webp"  x="63"   y="930" width="441" height="871"
+               style="--ox:290px;--oy:1795px;--a:1.1deg;--d:7s"/>
+        <image class="tree" href="layers/tree-right.webp" x="1335" y="782" width="543" height="694"
+               style="--ox:1470px;--oy:1480px;--a:-1.4deg;--d:8.5s;--delay:-1.2s"/>
+        <image href="layers/house.webp" x="0" y="0" width="1920" height="2500"/>
       </g>
 
-      <g class="spot" data-room="upLeft" tabindex="0" role="link">
-        <polygon class="area" points="515,1105 963,1105 963,1200 820,1320 495,1320"/>
+      <g class="spot" data-room="studio" tabindex="0" role="link">
+        <polygon class="area" points="505,1250 960,1250 960,1345 900,1415 505,1415"/>
       </g>
-      <g class="spot" data-room="upRight" tabindex="0" role="link">
-        <polygon class="area" points="973,1105 1425,1105 1440,1320 1115,1320 973,1200"/>
+      <g class="spot" data-room="living" tabindex="0" role="link">
+        <polygon class="area" points="960,1250 1410,1250 1410,1415 1020,1415 960,1345"/>
       </g>
-      <g class="spot" data-room="left" tabindex="0" role="link">
-        <polygon class="area" points="335,1385 420,1305 500,1350 775,1350 775,1610 335,1610"/>
+      <g class="spot" data-room="library" tabindex="0" role="link">
+        <polygon class="area" points="335,1530 430,1455 525,1520 770,1520 770,1765 335,1765"/>
       </g>
-      <g class="spot" data-room="right" tabindex="0" role="link">
-        <polygon class="area" points="1165,1350 1430,1350 1500,1305 1600,1385 1600,1590 1165,1590"/>
-      </g>
-      <g class="spot" data-room="hedge" tabindex="0" role="link">
-        <rect class="area" x="765" y="1610" width="400" height="110" rx="35"/>
-      </g>
-      <g class="spot" data-room="gazebo" tabindex="0" role="link">
-        <polygon class="area" points="1540,1545 1755,1650 1720,1820 1550,1900 1355,1825 1330,1650"/>
+      <g class="spot" data-room="bedroom" tabindex="0" role="link">
+        <polygon class="area" points="1140,1520 1400,1520 1495,1455 1590,1530 1590,1765 1140,1765"/>
       </g>
     </svg>
 
-    <!-- Each cloud: top = height on the page, --w = size, --d = time to cross, --delay = start offset, --o = opacity -->
-    <div class="clouds" aria-hidden="true">
-      <div class="cloud" style="top:2%;  --w:16vw;--d:95s; --delay:-20s;--o:.75"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
-      <div class="cloud" style="top:9%;  --w:24vw;--d:140s;--delay:-90s"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
-      <div class="cloud" style="top:17%; --w:12vw;--d:80s; --delay:-55s;--o:.6"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
-      <div class="cloud" style="top:24%; --w:20vw;--d:120s;--delay:-10s;--o:.85"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
-      <div class="cloud" style="top:33%; --w:14vw;--d:100s;--delay:-70s;--o:.7"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
-      <div class="cloud" style="top:88%; --w:22vw;--d:130s;--delay:-40s;--o:.9"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
-      <div class="cloud" style="top:94%; --w:15vw;--d:90s; --delay:-75s;--o:.8"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
+    <!-- Clouds in front of everything (they never block clicks) -->
+    <div class="clouds front" aria-hidden="true">
+      <div class="cloud" style="top:22%; --w:46vw;--d:95s; --delay:-30s;--o:.92;--rest:55vw"><img src="clouds/cloud-2.webp" alt=""></div>
+      <div class="cloud" style="top:68%; --w:40vw;--d:120s;--delay:-85s;--o:.85;--rest:-30vw"><img src="clouds/cloud-3.webp" alt=""></div>
+      <div class="cloud" style="top:88%; --w:52vw;--d:105s;--delay:-5s; --o:.95;--rest:60vw"><img src="clouds/cloud-1.webp" alt=""></div>
     </div>
   </div>
 
@@ -127,7 +108,6 @@
     const scene = document.getElementById("scene"), tag = document.getElementById("tag"), hint = document.getElementById("hint");
     const spots = [...document.querySelectorAll(".spot")];
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) document.querySelectorAll("#house animate").forEach(a => a.remove()); // keep trees still
     setTimeout(() => hint.classList.add("gone"), 5000);
     addEventListener("scroll", () => hint.classList.add("gone"), { once: true });
 
