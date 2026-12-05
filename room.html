@@ -9,12 +9,12 @@
     html,body{margin:0;height:100%;overflow:hidden;background:#9edcfd}
     body{font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,sans-serif;color:#5c1f1f}
 
-    /* Blurred copy of the picture fills the edges, so there's no flat backdrop */
-    .bg{position:fixed;inset:-40px;background:center/cover no-repeat;filter:blur(28px) saturate(1.1);opacity:.9}
-    .stage{position:fixed;inset:0;display:grid;place-items:center;animation:in .45s ease-out both}
+    .stage{position:fixed;inset:0;animation:in .45s ease-out both}
     @keyframes in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
     @media (prefers-reduced-motion: reduce){.stage{animation:none}}
-    .stage img,.stage svg{display:block;width:100%;height:100%;object-fit:contain}
+    /* The room fills the whole window; on screens that aren't 16:9 the edges are trimmed, never stretched */
+    .stage img{display:block;width:100%;height:100%;object-fit:cover}
+    .stage svg{display:block;width:100%;height:100%}
 
     nav{position:fixed;top:16px;left:16px;right:16px;display:flex;align-items:center;gap:10px;pointer-events:none}
     nav > *{pointer-events:auto}
@@ -26,7 +26,6 @@
   </style>
 </head>
 <body>
-  <div class="bg" id="bg"></div>
   <main class="stage" id="stage"></main>
 
   <nav>
@@ -53,14 +52,12 @@
     img.alt = room.title;
     img.onload = () => {
       $("stage").appendChild(img);
-      $("bg").style.backgroundImage = `url("${room.art}")`;
     };
     img.onerror = () => {
       $("stage").innerHTML =
-        `<svg viewBox="${room.box.join(" ")}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${room.title}">
+        `<svg viewBox="${room.box.join(" ")}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${room.title}">
            <image href="${HOUSE.src}" x="0" y="0" width="${HOUSE.w}" height="${HOUSE.h}"/>
          </svg>`;
-      $("bg").style.backgroundImage = `url("${HOUSE.src}")`;
       $("soon").hidden = false;
     };
     img.src = room.art;
