@@ -12,8 +12,12 @@
     .stage{position:fixed;inset:0;animation:in .45s ease-out both}
     @keyframes in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
     @media (prefers-reduced-motion: reduce){.stage{animation:none}}
-    /* The room fills the whole window; on screens that aren't 16:9 the edges are trimmed, never stretched */
-    .stage img{display:block;width:100%;height:100%;object-fit:cover}
+    /* The room fills the whole window; on screens that aren't 16:9 the edges are trimmed, never stretched.
+       .canvas is always 16:9, so anything placed on top of the artwork (like the library window) stays lined up. */
+    .stage{overflow:hidden}
+    .canvas{position:absolute;left:50%;top:50%;width:max(100vw,calc(100vh * 16 / 9));aspect-ratio:16/9;
+      transform:translate(-50%,-50%)}
+    .canvas > img.art{position:absolute;inset:0;display:block;width:100%;height:100%}
     .stage svg{display:block;width:100%;height:100%}
 
     nav{position:fixed;top:16px;left:16px;right:16px;display:flex;align-items:center;gap:10px;pointer-events:none}
@@ -26,7 +30,7 @@
   </style>
 </head>
 <body>
-  <main class="stage" id="stage"></main>
+  <main class="stage" id="stage"><div class="canvas" id="canvas"></div></main>
 
   <nav>
     <a class="pill" href="index.html">← House</a>
@@ -50,8 +54,11 @@
     // Show the room's artwork if it exists; otherwise an enlarged crop of the house picture
     const img = new Image();
     img.alt = room.title;
+    img.className = "art";
     img.onload = () => {
-      $("stage").appendChild(img);
+      $("canvas").appendChild(img);
+      // The library window shows visitors' sunsets
+      if (key === "library") import("./sunset-window.js").then(m => m.initLibraryWindow($("canvas")));
     };
     img.onerror = () => {
       $("stage").innerHTML =
@@ -67,6 +74,7 @@
     $("prev").onclick = () => go(-1);
     $("next").onclick = () => go(1);
     addEventListener("keydown", e => {
+      if (document.querySelector("dialog[open]") || e.target.closest("input, textarea, button")) return;
       if (e.key === "ArrowLeft") go(-1);
       if (e.key === "ArrowRight") go(1);
       if (e.key === "Escape") location.href = "index.html";

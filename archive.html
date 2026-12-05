@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunset Archive · Diya Colaco's Duniya</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;background:#fbe6f0}
+    body{font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,sans-serif;color:#5c1f1f}
+
+    nav{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:16px;
+      background:linear-gradient(#fbe6f0 70%,#fbe6f000)}
+    .pill{background:#fff;color:inherit;border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;
+      font-size:.95rem;text-decoration:none;box-shadow:0 4px 14px #0002;cursor:pointer}
+    .pill:hover{background:#fff6fa}
+
+    main{max-width:1200px;margin:0 auto;padding:0 20px 60px}
+    h1{margin:10px 0 4px;font-size:clamp(1.8rem,4vw,2.6rem)}
+    .lead{margin:0 0 28px;font-size:1.05rem}
+    h2{margin:34px 0 14px;font-size:1.15rem}
+    h2 small{font-weight:600;opacity:.7;margin-left:6px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+    figure{margin:0;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 6px 20px #5c1f1f14}
+    figure a{display:block;aspect-ratio:4/3;background:#f6d3e2}
+    figure img{display:block;width:100%;height:100%;object-fit:cover}
+    figcaption{padding:12px 14px 14px;line-height:1.35}
+    figcaption b{display:block;font-size:1rem;overflow-wrap:anywhere}
+    figcaption span{font-size:.88rem;font-weight:600;opacity:.75}
+    .note{padding:40px 0;font-size:1.05rem;font-weight:600}
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="pill" href="room.html?r=library">← Library</a>
+    <a class="pill" href="index.html">House</a>
+  </nav>
+  <main>
+    <h1>Sunset Archive</h1>
+    <p class="lead">Every sunset shared through the library window, newest first.</p>
+    <div id="list"><p class="note">Loading sunsets…</p></div>
+  </main>
+
+  <script type="module">
+    import { isConfigured, listSunsets, photoUrl, fmtTime, fmtDate } from "./sunsets.js";
+    const list = document.getElementById("list");
+    const note = text => { const p = document.createElement("p"); p.className = "note"; p.textContent = text; list.replaceChildren(p); };
+
+    if (!isConfigured) note("The sunset archive isn't connected yet — check back soon!");
+    else try {
+      const sunsets = await listSunsets({ limit: 1000 });
+      if (!sunsets.length) note("No sunsets yet. Be the first: click the window in the library!");
+      else {
+        // Group by day (in the visitor's own time zone)
+        const days = new Map();
+        for (const s of sunsets) {
+          const day = fmtDate(s.created_at);
+          if (!days.has(day)) days.set(day, []);
+          days.get(day).push(s);
+        }
+        list.replaceChildren(...[...days].flatMap(([day, items]) => {
+          const h = document.createElement("h2");
+          h.textContent = day;
+          const small = document.createElement("small");
+          small.textContent = items.length === 1 ? "1 sunset" : `${items.length} sunsets`;
+          h.append(small);
+          const grid = document.createElement("div");
+          grid.className = "grid";
+          grid.append(...items.map(s => {
+            const fig = document.createElement("figure");
+            const a = document.createElement("a");
+            a.href = photoUrl(s.path); a.target = "_blank"; a.rel = "noopener";
+            const img = new Image();
+            img.src = photoUrl(s.path); img.loading = "lazy"; img.alt = `Sunset at ${s.place}`;
+            a.append(img);
+            const cap = document.createElement("figcaption");
+            const b = document.createElement("b"); b.textContent = s.place;
+            const t = document.createElement("span"); t.textContent = fmtTime(s.created_at);
+            cap.append(b, t);
+            fig.append(a, cap);
+            return fig;
+          }));
+          return [h, grid];
+        }));
+      }
+    } catch (e) {
+      console.error(e);
+      note("Couldn't load the sunsets right now. Please try again later.");
+    }
+  </script>
+</body>
+</html>
