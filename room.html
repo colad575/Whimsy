@@ -64,6 +64,8 @@
       if (key === "studio") import("./doodle-board.js").then(m => m.initStudioBoard($("canvas")));
       // The bedroom closet keeps outfits worth remembering
       if (key === "bedroom") import("./closet.js").then(m => m.initBedroomCloset($("canvas")));
+      // The living room's magic 8 ball hands out whimsical fortunes
+      if (key === "living") import("./magic8.js").then(m => m.initMagic8($("canvas")));
     };
     img.onerror = () => {
       $("stage").innerHTML =
