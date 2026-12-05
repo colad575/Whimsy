@@ -19,25 +19,6 @@ const css = `
   .sun-bar .pill{white-space:nowrap}
   .sun-bar .caption{overflow:hidden;text-overflow:ellipsis;font-weight:600;cursor:default}
   .sun-bar .caption:hover{background:#fff}
-  dialog.sun{border:0;border-radius:22px;padding:26px;width:min(420px,calc(100vw - 32px));color:#5c1f1f;
-    font-family:inherit;box-shadow:0 20px 60px #0004}
-  dialog.sun::backdrop{background:#5c1f1f55}
-  dialog.sun h2{margin:0 0 6px;font-size:1.35rem}
-  dialog.sun p{margin:0 0 16px;line-height:1.45;font-size:.95rem}
-  dialog.sun label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 6px}
-  dialog.sun input[type=text]{width:100%;font:inherit;padding:10px 12px;border:2px solid #f0c7d8;border-radius:12px;color:inherit}
-  dialog.sun input[type=text]:focus{outline:none;border-color:#e27aa6}
-  dialog.sun .drop{display:grid;place-items:center;min-height:150px;border:2px dashed #f0c7d8;border-radius:14px;
-    background:#fff6fa center/cover no-repeat;cursor:pointer;font-weight:600;text-align:center;padding:12px}
-  dialog.sun .drop.has{color:transparent;border-style:solid}
-  dialog.sun .row{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:18px}
-  dialog.sun .row a{margin-right:auto;color:inherit;font-size:.9rem;font-weight:600}
-  dialog.sun button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 18px;cursor:pointer}
-  dialog.sun .go{background:#e27aa6;color:#fff}
-  dialog.sun .go:disabled{opacity:.5;cursor:default}
-  dialog.sun .cancel{background:#fbe6f0;color:inherit}
-  dialog.sun .status{min-height:1.3em;margin:12px 0 0;font-size:.9rem;font-weight:600}
-  dialog.sun .status.err{color:#c0392b}
 `;
 
 export function initLibraryWindow(canvas) {
@@ -117,7 +98,7 @@ export function initLibraryWindow(canvas) {
 
   // ---- "Add your sunset" pop-up
   const dlg = document.createElement("dialog");
-  dlg.className = "sun";
+  dlg.className = "popup";
   dlg.innerHTML = `
     <form>
       <h2>Add your sunset</h2>

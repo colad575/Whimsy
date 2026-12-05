@@ -28,6 +28,7 @@
     h1{margin:0 auto;font-size:1.05rem}
     .soon{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font-size:.85rem;font-weight:600}
   </style>
+  <link rel="stylesheet" href="room-ui.css">
 </head>
 <body>
   <main class="stage" id="stage"><div class="canvas" id="canvas"></div></main>
@@ -59,6 +60,10 @@
       $("canvas").appendChild(img);
       // The library window shows visitors' sunsets
       if (key === "library") import("./sunset-window.js").then(m => m.initLibraryWindow($("canvas")));
+      // The studio easel lets visitors draw a doodle for the board
+      if (key === "studio") import("./doodle-board.js").then(m => m.initStudioBoard($("canvas")));
+      // The bedroom closet keeps outfits worth remembering
+      if (key === "bedroom") import("./closet.js").then(m => m.initBedroomCloset($("canvas")));
     };
     img.onerror = () => {
       $("stage").innerHTML =
