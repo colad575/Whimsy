@@ -2,6 +2,7 @@
 // the mannequin wears one, and the closet holds the full archive with dates and notes.
 import { isConfigured, listOutfits, addOutfit, outfitUrl } from "./outfits.js";
 import { PENCIL_DEFS } from "./sketch.js";
+import { addHint } from "./ui.js";
 
 // Positions on the bedroom artwork (rooms/bedroom.jpg is 2560 × 1440)
 const ART = { w: 2560, h: 1440 };
@@ -34,8 +35,6 @@ const css = `
   .hang:hover,.hang:focus-visible{transform:rotate(0) scale(1.15);z-index:9;outline:none}
   .hang.new{animation:swing 1.2s ease-out}
   @keyframes swing{0%{transform:rotate(18deg)}35%{transform:rotate(-10deg)}65%{transform:rotate(5deg)}100%{transform:rotate(var(--r))}}
-
-  .bed-hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font-weight:600;z-index:5;white-space:nowrap}
 
   dialog.popup.closet{width:min(820px,calc(100vw - 24px));max-height:88vh}
   .closet .head{display:flex;gap:10px;align-items:center}
@@ -82,10 +81,6 @@ export function initBedroomCloset(canvas) {
   rack.setAttribute("aria-label", "Newest outfits in the closet");
   canvas.append(mq, svg, rack);
 
-  const hint = document.createElement("button");
-  hint.className = "pill bed-hint";
-  hint.textContent = "Click the closet to remember an outfit";
-  document.body.append(hint);
 
   let outfits = [], wearing = null;
 
@@ -232,7 +227,7 @@ export function initBedroomCloset(canvas) {
 
   onActivate(svg.querySelector(".closet-spot"), () => openCloset());
   onActivate(svg.querySelector(".mq-spot"), () => wearing ? openOutfit(wearing) : openCloset(true));
-  hint.addEventListener("click", () => openCloset());
+  addHint("Click the closet to remember an outfit", () => openCloset());
 
   refresh();
   setInterval(refresh, 120000);   // pick up other visitors' outfits every 2 minutes

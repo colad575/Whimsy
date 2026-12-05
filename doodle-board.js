@@ -1,6 +1,7 @@
 // The studio: click the easel to draw something whimsical; drawings get pinned to the board on the wall.
 import { isConfigured, listDoodles, addDoodle, doodleUrl } from "./doodles.js";
 import { PENCIL_DEFS } from "./sketch.js";
+import { addHint } from "./ui.js";
 
 // Positions on the studio artwork (rooms/studio.jpg is 2560 × 1440)
 const ART = { w: 2560, h: 1440 };
@@ -29,7 +30,6 @@ const css = `
   .doodle-card::before{content:"";position:absolute;left:30%;top:-9%;width:40%;height:18%;background:var(--tape);opacity:.75}
   .doodle-card.new{animation:pin .6s cubic-bezier(.3,1.6,.5,1)}
   @keyframes pin{from{transform:rotate(calc(var(--r) - 25deg)) scale(2.2);opacity:0}}
-  .studio-hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font-weight:600;z-index:5;white-space:nowrap}
 
   dialog.popup.draw{width:min(470px,calc(100vw - 24px));padding:22px}
   .draw .idea{display:flex;gap:8px;align-items:center;margin:0 0 12px}
@@ -69,11 +69,7 @@ export function initStudioBoard(canvas) {
   canvas.append(board, svg);
 
   // The hint also opens the drawing pop-up (on narrow phone screens the easel can be off-screen)
-  const hint = document.createElement("button");
-  hint.className = "pill studio-hint";
-  hint.textContent = "Click the easel to draw something whimsical";
-  hint.addEventListener("click", () => openDraw());
-  document.body.append(hint);
+  addHint("Click the easel to draw something whimsical", () => openDraw());
 
   // ---- Showing doodles on the board
   let shown = "";

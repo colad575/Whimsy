@@ -1,5 +1,6 @@
 // The living room: click the magic 8 ball on the shelf for a whimsical fortune to go and do.
 import { PENCIL_DEFS } from "./sketch.js";
+import { addHint } from "./ui.js";
 
 // Position on the living room artwork (rooms/living.jpg is 2560 × 1440)
 const ART = { w: 2560, h: 1440 };
@@ -51,7 +52,6 @@ const FORTUNES = [
 
 const css = `
   .lr-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  .lr-hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font-weight:600;z-index:5;white-space:nowrap}
 
   dialog.popup.eight{background:transparent;box-shadow:none;padding:10px;width:auto;overflow:visible;text-align:center}
   dialog.popup.eight::backdrop{background:#2a1030aa}
@@ -88,10 +88,6 @@ export function initMagic8(canvas) {
   canvas.append(svg);
   const spot = svg.querySelector("circle");
 
-  const hint = document.createElement("button");
-  hint.className = "pill lr-hint";
-  hint.textContent = "Click the magic 8 ball for a fortune";
-  document.body.append(hint);
 
   const dlg = document.createElement("dialog");
   dlg.className = "popup eight";
@@ -133,7 +129,7 @@ export function initMagic8(canvas) {
 
   spot.addEventListener("click", open);
   spot.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-  hint.addEventListener("click", open);
+  addHint("Click the magic 8 ball for a fortune", open);
   dlg.querySelector(".again").onclick = shake;
   dlg.querySelector(".done").onclick = () => dlg.close();
   ball.addEventListener("click", shake);                                   // tap the big ball to shake it too

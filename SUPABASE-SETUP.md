@@ -1,6 +1,6 @@
-# Connecting the sunset window, studio doodles and bedroom closet (one-time setup, ~5 minutes)
+# Connecting the sunset window, studio doodles, bedroom closet and memory wall (one-time setup, ~5 minutes)
 
-The library window (visitors' sunset photos), the studio board (visitors' doodles) and the bedroom closet (visitors' outfits) are stored in a free Supabase project.
+The library window (visitors' sunset photos), the studio board (visitors' doodles) the bedroom closet (visitors' outfits) and the bedroom memory wall (visitors' postcards, tickets and keepsakes) are stored in a free Supabase project.
 
 ## 1. Create the project
 1. Go to https://supabase.com and sign up (free plan is fine).
@@ -84,6 +84,31 @@ create policy "Anyone can upload an outfit photo" on storage.objects
   for insert to anon, authenticated with check (bucket_id = 'outfits');
 ```
 
+5. One last **New query**: paste this fourth block (for the bedroom memory wall) and click **Run**:
+
+```sql
+-- One row per memory pinned on the bedroom wall: when, an optional note, and the photo file
+create table public.memories (
+  id         bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  note       text check (note is null or char_length(note) between 1 and 100),
+  path       text not null unique check (path ~ '^\d{4}-\d{2}-\d{2}/[0-9a-f-]{36}\.jpg$')
+);
+alter table public.memories enable row level security;
+
+create policy "Anyone can view memories" on public.memories
+  for select to anon, authenticated using (true);
+create policy "Anyone can add a memory" on public.memories
+  for insert to anon, authenticated with check (created_at > now() - interval '1 minute');
+
+-- Public memory photo storage: JPEGs only, 5 MB max each
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('memories', 'memories', true, 5242880, array['image/jpeg']);
+
+create policy "Anyone can upload a memory photo" on storage.objects
+  for insert to anon, authenticated with check (bucket_id = 'memories');
+```
+
 ## 3. Copy the two keys into the website
 1. In the sidebar open **Project Settings** → **API** (or **Data API**).
 2. Copy the **Project URL** and the **anon public** key.
@@ -94,15 +119,15 @@ export const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
 export const SUPABASE_ANON_KEY = "eyJhbGciOi...";
 ```
 
-These two values are safe to publish: the rules above only let visitors view and add sunsets, doodles and outfits.
+These two values are safe to publish: the rules above only let visitors view and add sunsets, doodles, outfits and memories.
 (Never paste the **service_role** key anywhere in the website.)
 
 4. Commit and push. Done!
 
-## Removing a photo, doodle or outfit
+## Removing a photo, doodle, outfit or memory
 If someone uploads something that shouldn't be there:
-1. **Table Editor** → `sunsets` (or `doodles` / `outfits`) → find the row (check its `place`/`title`/`note` and `path`) → delete it.
-2. **Storage** → `sunsets` (or `doodles` / `outfits`) → open the date folder → delete the file with the same name.
+1. **Table Editor** → `sunsets` (or `doodles` / `outfits` / `memories`) → find the row (check its `place`/`title`/`note` and `path`) → delete it.
+2. **Storage** → `sunsets` (or `doodles` / `outfits` / `memories`) → open the date folder → delete the file with the same name.
 
 ## Notes
 - The studio board shows the newest doodles, pinned around the edge of the board (spots are listed in `doodle-board.js`).

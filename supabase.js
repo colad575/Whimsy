@@ -2,14 +2,12 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabase-config.js";
 
 export const isConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
-let client = null;
+let client = null;   // one shared connection, even when several parts of a room ask for it at once
 
-export async function db() {
-  if (!isConfigured) throw new Error("Uploads aren't connected yet (see SUPABASE-SETUP.md).");
-  if (!client) {
-    const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
-    client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  }
+export function db() {
+  if (!isConfigured) return Promise.reject(new Error("Uploads aren't connected yet (see SUPABASE-SETUP.md)."));
+  client ??= import("https://esm.sh/@supabase/supabase-js@2")
+    .then(({ createClient }) => createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } }));
   return client;
 }
 
