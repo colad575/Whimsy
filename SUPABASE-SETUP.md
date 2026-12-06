@@ -87,12 +87,13 @@ create policy "Anyone can upload an outfit photo" on storage.objects
 5. Another **New query**: paste this fourth block (for the bedroom memory wall) and click **Run**:
 
 ```sql
--- One row per memory pinned on the bedroom wall: when, an optional note, and the photo file
+-- One row per memory pinned on the bedroom wall: when, an optional note, the side shown on the wall and (optionally) its other side
 create table public.memories (
   id         bigint generated always as identity primary key,
   created_at timestamptz not null default now(),
   note       text check (note is null or char_length(note) between 1 and 100),
-  path       text not null unique check (path ~ '^\d{4}-\d{2}-\d{2}/[0-9a-f-]{36}\.jpg$')
+  path       text not null unique check (path ~ '^\d{4}-\d{2}-\d{2}/[0-9a-f-]{36}\.jpg$'),
+  back       text check (back is null or back ~ '^\d{4}-\d{2}-\d{2}/[0-9a-f-]{36}\.jpg$')
 );
 alter table public.memories enable row level security;
 
@@ -130,6 +131,14 @@ create policy "Anyone can add a book" on public.books
   for insert to anon, authenticated with check (created_at > now() - interval '1 minute');
 ```
 
+**Already ran the memory wall block before memories had two sides?** Run this once so the wall can keep
+the back of a postcard or ticket too:
+
+```sql
+alter table public.memories add column if not exists back text
+  check (back is null or back ~ '^\d{4}-\d{2}-\d{2}/[0-9a-f-]{36}\.jpg$');
+```
+
 ## 3. Copy the two keys into the website
 1. In the sidebar open **Project Settings** → **API** (or **Data API**).
 2. Copy the **Project URL** and the **anon public** key.
@@ -149,6 +158,7 @@ These two values are safe to publish: the rules above only let visitors view and
 If someone uploads something that shouldn't be there:
 1. **Table Editor** → `sunsets` (or `doodles` / `outfits` / `memories` / `books`) → find the row (check its `place`/`title`/`note` and `path`) → delete it.
 2. **Storage** (not needed for books) → `sunsets` (or `doodles` / `outfits` / `memories`) → open the date folder → delete the file with the same name.
+   For a memory with two sides, also delete the file named in its `back` column.
    For a sunset, also delete the `.full.jpg` file with the same name (the whole, uncropped photo), if there is one.
 
 ## Notes
