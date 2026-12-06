@@ -21,10 +21,32 @@
     .canvas > img.art{position:absolute;inset:0;display:block;width:100%;height:100%}
     .stage svg{display:block;width:100%;height:100%}
 
-    /* Phones and other tall, narrow screens: the room fills the height and you swipe sideways to look around,
-       so nothing (the easel, the closet, the bookshelves) is cut off */
-    @media (max-aspect-ratio: 4/3){
-      .stage{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
+
+    nav{position:fixed;top:16px;left:16px;right:16px;display:flex;align-items:center;gap:10px;pointer-events:none}
+    nav > *{pointer-events:auto}
+    .pill{background:#fff;color:inherit;border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;
+      font-size:.95rem;text-decoration:none;box-shadow:0 4px 14px #0002;cursor:pointer}
+    .pill:hover{background:#fbe6f0}
+    h1{margin:0 auto;font-size:1.05rem}
+    .soon{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font-size:.85rem;font-weight:600}
+
+    /* Phones held upright: the rooms are wide pictures, so a card asks to turn the phone sideways.
+       "Stay upright" hides it and lets you swipe across the room instead. */
+    .turn{display:none;position:fixed;inset:0;z-index:50;place-items:center;text-align:center;padding:32px;
+      background:#fbe3ee;color:#5c1f1f}
+    .turn h2{margin:22px 0 8px;font-size:1.6rem;line-height:1.15}
+    .turn p{margin:0 auto 26px;max-width:260px;line-height:1.45}
+    .turn .phone{width:84px;height:84px;animation:tip 2.6s ease-in-out infinite}
+    @keyframes tip{0%,25%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+    @media (prefers-reduced-motion: reduce){.turn .phone{animation:none;transform:rotate(-90deg)}}
+    .turn .row{display:flex;flex-direction:column;align-items:center;gap:10px}
+    .turn .stay{background:none;box-shadow:none;text-decoration:underline;font-weight:600;font-size:.9rem}
+    @media (orientation: portrait) and (max-width: 820px) and (pointer: coarse){
+      html:not(.upright) .turn{display:grid}
+    }
+    @media (orientation: portrait) and (max-width: 820px){
+      /* Upright anyway: the room fills the height and you swipe sideways to look around */
+      .stage{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
       .stage::-webkit-scrollbar{display:none}
       .canvas{position:relative;left:auto;top:auto;transform:none;height:100%;width:auto}
       nav{top:12px;left:12px;right:12px;gap:8px}
@@ -35,13 +57,12 @@
       font-size:.9rem;font-weight:700;transition:opacity .6s}
     .swipe.gone{opacity:0}
 
-    nav{position:fixed;top:16px;left:16px;right:16px;display:flex;align-items:center;gap:10px;pointer-events:none}
-    nav > *{pointer-events:auto}
-    .pill{background:#fff;color:inherit;border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;
-      font-size:.95rem;text-decoration:none;box-shadow:0 4px 14px #0002;cursor:pointer}
-    .pill:hover{background:#fbe6f0}
-    h1{margin:0 auto;font-size:1.05rem}
-    .soon{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font-size:.85rem;font-weight:600}
+    /* Phones turned sideways: the room fills the screen, so keep the buttons small and out of the way */
+    @media (max-height: 500px) and (orientation: landscape){
+      nav{top:8px;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));gap:6px}
+      nav .pill{padding:6px 12px;font-size:.8rem}
+      h1{font-size:.85rem}
+    }
   </style>
   <link rel="stylesheet" href="room-ui.css">
 </head>
@@ -56,6 +77,21 @@
   </nav>
   <div class="pill soon" id="soon" hidden>Artwork coming soon</div>
   <div class="pill swipe" id="swipe" hidden>← Swipe to look around →</div>
+  <div class="turn" id="turn" role="dialog" aria-labelledby="turn-title">
+    <div>
+      <svg class="phone" viewBox="0 0 84 84" aria-hidden="true">
+        <rect x="26" y="8" width="32" height="68" rx="7" fill="#fff" stroke="#5c1f1f" stroke-width="3.5"/>
+        <rect x="31" y="16" width="22" height="48" rx="2" fill="#f4a9c8"/>
+        <circle cx="42" cy="70" r="2.4" fill="#5c1f1f"/>
+      </svg>
+      <h2 id="turn-title">Turn your phone sideways</h2>
+      <p>The rooms are wide, so they look best with your phone on its side.</p>
+      <div class="row">
+        <a class="pill" href="index.html">← Back to the house</a>
+        <button class="pill stay" id="stay" type="button">Stay upright and swipe instead</button>
+      </div>
+    </div>
+  </div>
 
   <script src="rooms.js"></script>
   <script>
@@ -74,15 +110,7 @@
     img.className = "art";
     img.onload = () => {
       $("canvas").appendChild(img);
-      // On a phone the room is wider than the screen: start in the middle and invite a swipe
-      const stage = $("stage"), extra = stage.scrollWidth - stage.clientWidth;
-      if (extra > 4) {
-        stage.scrollLeft = extra / 2;
-        const swipe = $("swipe"); swipe.hidden = false;
-        const hide = () => swipe.classList.add("gone");
-        setTimeout(hide, 2600);
-        setTimeout(() => stage.addEventListener("scroll", hide, { once: true }), 300);
-      }
+      centre();
       // The library window shows visitors' sunsets
       if (key === "library") import("./sunset-window.js").then(m => m.initLibraryWindow($("canvas")));
       if (key === "library") import("./bookshelf.js").then(m => m.initBookshelf($("canvas")));
@@ -103,6 +131,29 @@
       $("soon").hidden = false;
     };
     img.src = room.art;
+
+    // Upright phone: the room is wider than the screen, so start in the middle and invite a swipe
+    // (only once the "turn your phone" card is out of the way)
+    const turnShowing = () => getComputedStyle($("turn")).display !== "none";
+    let hinted = false;
+    function centre() {
+      const stage = $("stage"), extra = stage.scrollWidth - stage.clientWidth;
+      if (extra <= 4) return;
+      stage.scrollLeft = extra / 2;
+      if (hinted || turnShowing()) return;
+      hinted = true;
+      const swipe = $("swipe"), hide = () => swipe.classList.add("gone");
+      swipe.hidden = false;
+      setTimeout(hide, 2600);
+      setTimeout(() => stage.addEventListener("scroll", hide, { once: true }), 300);
+    }
+    if (sessionStorage.getItem("stay-upright")) document.documentElement.classList.add("upright");
+    $("stay").onclick = () => {
+      sessionStorage.setItem("stay-upright", "1");    // don't ask again in this visit
+      document.documentElement.classList.add("upright");
+      centre();
+    };
+    addEventListener("orientationchange", () => setTimeout(centre, 300));
 
     // Previous / next room, and keyboard shortcuts
     const go = step => location.href = "room.html?r=" + keys[(keys.indexOf(key) + step + keys.length) % keys.length];

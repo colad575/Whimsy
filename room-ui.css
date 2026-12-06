@@ -40,3 +40,10 @@ dialog.popup .status.err{color:#c0392b}
   dialog.popup .head button{white-space:nowrap;padding:8px 14px;font-size:.88rem}
   dialog.popup .row{flex-wrap:wrap}
 }
+
+/* Phones turned sideways: short screens, so smaller hints and pop-ups that scroll inside */
+@media (max-height: 500px) and (orientation: landscape){
+  .hints{bottom:8px;gap:6px}
+  .hints .pill{padding:6px 12px;font-size:.8rem}
+  dialog.popup{max-height:calc(100dvh - 16px);overflow:auto;padding:18px 22px}
+}
