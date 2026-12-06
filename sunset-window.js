@@ -258,9 +258,7 @@ export function initLibraryWindow(canvas) {
   // ---- "Add your sunset"
   const add = makeDialog("add", `
     <form>
-      <h2>Add your sunset</h2>
-      <p>Share a photo of today's sunset. It will fill the library window for everyone visiting today,
-         and be kept in the sunset archive with the date, time and place.</p>
+      <h2 style="margin-bottom:14px">Add your sunset</h2>
       <label class="drop" tabindex="0">Choose a photo<input type="file" accept="image/*" hidden></label>
       <div class="framing" hidden>${framerHTML}</div>
       <label for="sun-place">Where was it taken?</label>

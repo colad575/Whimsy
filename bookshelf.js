@@ -116,7 +116,6 @@ export function initBookshelf(canvas) {
   dlg.innerHTML = `
     <section class="browse">
       <div class="top"><h2>The Bookshelf</h2><button type="button" class="add">+ Add a book</button></div>
-      <p style="margin:0">Books visitors have read, with their stars and reviews. Each title gets written on a spine.</p>
       <div class="list" aria-live="polite"></div>
       <div class="row"><a href="books.html">Book archive</a><button type="button" class="cancel">Close</button></div>
     </section>
