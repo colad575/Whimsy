@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book Archive · Diya Colaco's Duniya</title>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;background:#fbe6f0}
+    body{font-family:"Feroniapi",ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;color:#5c1f1f}
+
+    nav{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:16px;
+      background:linear-gradient(#fbe6f0 70%,#fbe6f000)}
+    .pill{background:#fff;color:inherit;border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;
+      font-size:.95rem;text-decoration:none;box-shadow:0 4px 14px #0002;cursor:pointer}
+    .pill:hover{background:#fff6fa}
+
+    main{max-width:1100px;margin:0 auto;padding:0 20px 60px}
+    h1{margin:10px 0 4px;font-size:clamp(1.8rem,4vw,2.6rem)}
+    .lead{margin:0 0 28px;font-size:1.05rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;align-items:start}
+    article{background:#fff;border-radius:18px;padding:18px 20px 20px;box-shadow:0 6px 20px #5c1f1f14;
+      border-left:10px solid var(--spine)}
+    article h2{margin:0;font-size:1.15rem;overflow-wrap:anywhere}
+    .by{margin:2px 0 0;font-weight:600;opacity:.8;overflow-wrap:anywhere}
+    .stars{color:#e0a92b;letter-spacing:.1em;font-size:1.1rem;margin-top:8px}
+    article p.review{margin:10px 0 0;line-height:1.45;overflow-wrap:anywhere}
+    .when{margin-top:12px;font-size:.85rem;font-weight:600;opacity:.65}
+    .note{padding:40px 0;font-size:1.05rem;font-weight:600}
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="pill" href="room.html?r=library">← Library</a>
+    <a class="pill" href="index.html">House</a>
+  </nav>
+  <main>
+    <h1>Book Archive</h1>
+    <p class="lead">Every book visitors have put on the library shelves, newest first.</p>
+    <div id="list"><p class="note">Loading books…</p></div>
+  </main>
+
+  <script type="module">
+    import { isConfigured, listBooks, stars, fmtDay } from "./books.js";
+    const list = document.getElementById("list");
+    const note = text => { const p = document.createElement("p"); p.className = "note"; p.textContent = text; list.replaceChildren(p); };
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    const SPINES = ["#e27aa6", "#9fd3e0", "#f2d36b", "#a8c99a", "#d98fb6"];
+
+    if (!isConfigured) note("The book archive isn't connected yet — check back soon!");
+    else try {
+      const books = await listBooks();
+      if (!books.length) note("No books yet. Be the first: click the bookshelves in the library!");
+      else {
+        const grid = el("div", "grid");
+        grid.append(...books.map(b => {
+          const a = el("article");
+          a.style.setProperty("--spine", SPINES[b.id % SPINES.length]);
+          a.append(el("h2", "", b.title));
+          if (b.author) a.append(el("p", "by", `by ${b.author}`));
+          if (b.rating) { const s = el("div", "stars", stars(b.rating)); s.setAttribute("aria-label", `${b.rating} out of 5 stars`); a.append(s); }
+          if (b.review) a.append(el("p", "review", b.review));
+          a.append(el("div", "when", fmtDay(b.created_at)));
+          return a;
+        }));
+        list.replaceChildren(grid);
+      }
+    } catch (e) {
+      console.error(e);
+      note("Couldn't load the books right now. Please try again later.");
+    }
+  </script>
+</body>
+</html>

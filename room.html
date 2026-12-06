@@ -61,6 +61,7 @@
       $("canvas").appendChild(img);
       // The library window shows visitors' sunsets
       if (key === "library") import("./sunset-window.js").then(m => m.initLibraryWindow($("canvas")));
+      if (key === "library") import("./bookshelf.js").then(m => m.initBookshelf($("canvas")));
       // The studio easel lets visitors draw a doodle for the board
       if (key === "studio") import("./doodle-board.js").then(m => m.initStudioBoard($("canvas")));
       // The bedroom closet keeps outfits worth remembering

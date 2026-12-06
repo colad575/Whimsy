@@ -84,7 +84,7 @@ create policy "Anyone can upload an outfit photo" on storage.objects
   for insert to anon, authenticated with check (bucket_id = 'outfits');
 ```
 
-5. One last **New query**: paste this fourth block (for the bedroom memory wall) and click **Run**:
+5. Another **New query**: paste this fourth block (for the bedroom memory wall) and click **Run**:
 
 ```sql
 -- One row per memory pinned on the bedroom wall: when, an optional note, and the photo file
@@ -109,6 +109,27 @@ create policy "Anyone can upload a memory photo" on storage.objects
   for insert to anon, authenticated with check (bucket_id = 'memories');
 ```
 
+6. **New (library bookshelf):** paste this fifth block and click **Run**:
+
+```sql
+-- One row per book a visitor has read: title, optional author, optional 1–5 stars, optional short review
+create table public.books (
+  id         bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  title      text not null check (char_length(title) between 1 and 80),
+  author     text check (author is null or char_length(author) between 1 and 60),
+  rating     smallint check (rating is null or rating between 1 and 5),
+  review     text check (review is null or char_length(review) between 1 and 280),
+  check (rating is not null or review is not null)
+);
+alter table public.books enable row level security;
+
+create policy "Anyone can view books" on public.books
+  for select to anon, authenticated using (true);
+create policy "Anyone can add a book" on public.books
+  for insert to anon, authenticated with check (created_at > now() - interval '1 minute');
+```
+
 ## 3. Copy the two keys into the website
 1. In the sidebar open **Project Settings** → **API** (or **Data API**).
 2. Copy the **Project URL** and the **anon public** key.
@@ -126,8 +147,8 @@ These two values are safe to publish: the rules above only let visitors view and
 
 ## Removing a photo, doodle, outfit or memory
 If someone uploads something that shouldn't be there:
-1. **Table Editor** → `sunsets` (or `doodles` / `outfits` / `memories`) → find the row (check its `place`/`title`/`note` and `path`) → delete it.
-2. **Storage** → `sunsets` (or `doodles` / `outfits` / `memories`) → open the date folder → delete the file with the same name.
+1. **Table Editor** → `sunsets` (or `doodles` / `outfits` / `memories` / `books`) → find the row (check its `place`/`title`/`note` and `path`) → delete it.
+2. **Storage** (not needed for books) → `sunsets` (or `doodles` / `outfits` / `memories`) → open the date folder → delete the file with the same name.
    For a sunset, also delete the `.full.jpg` file with the same name (the whole, uncropped photo), if there is one.
 
 ## Notes

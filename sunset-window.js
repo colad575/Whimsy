@@ -4,6 +4,7 @@
 import { isConfigured, listSunsets, addSunset, photoUrl, fullPhotoUrl, startOfToday, fmtTime, fmtDate,
   loadMyWindow, saveMyWindow, addToMyWindow } from "./sunsets.js";
 import { prepareUpload } from "./supabase.js";
+import { dock } from "./ui.js";
 
 // Positions on the library artwork (rooms/library.jpg is 2560 × 1440)
 const ART = { w: 2560, h: 1440 };
@@ -23,8 +24,7 @@ const css = `
   .sun-view img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover;
     user-select:none;-webkit-user-drag:none}
   .sun-glass{position:absolute;pointer-events:none}
-  .sun-bar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;
-    gap:8px;align-items:center;z-index:5;width:max-content;max-width:calc(100vw - 24px)}
+  .sun-bar{display:contents}   /* its buttons join the room's bottom bar (dock in ui.js) */
   .sun-bar .pill{white-space:nowrap}
   .sun-bar .caption{overflow:hidden;text-overflow:ellipsis;max-width:min(420px,calc(100vw - 140px));font-weight:600;cursor:default}
   .sun-bar .caption:hover{background:#fff}
@@ -156,7 +156,7 @@ export function initLibraryWindow(canvas) {
   glass.src = "rooms/library-window.webp";
   canvas.append(view, glass);
 
-  // Bottom bar: arrows + caption, then what you can do with the window
+  // In the bottom bar: arrows + caption, then what you can do with the window
   const bar = document.createElement("div");
   bar.className = "sun-bar";
   bar.innerHTML = `
@@ -164,9 +164,8 @@ export function initLibraryWindow(canvas) {
     <span class="pill caption" aria-live="polite"></span>
     <button class="pill" data-step="1" aria-label="Next sunset" hidden>›</button>
     <button class="pill adjust" hidden>Adjust</button>
-    <button class="pill remove" hidden>Remove</button>
-    <button class="pill choose">Choose from archive</button>`;
-  document.body.append(bar);
+    <button class="pill remove" hidden>Remove</button>`;
+  dock().prepend(bar);
   const caption = bar.querySelector(".caption");
   const arrows = bar.querySelectorAll("[data-step]");
   const adjustBtn = bar.querySelector(".adjust"), removeBtn = bar.querySelector(".remove");
@@ -418,7 +417,6 @@ export function initLibraryWindow(canvas) {
     fillGrid(); choose.showModal();
     try { all = await listSunsets({ limit: 1000 }); fillGrid(); } catch (e) { console.warn(e); }
   }
-  bar.querySelector(".choose").onclick = openChoose;
   clearBtn.onclick = () => {   // back to the painted blue sky
     const me = loadMyWindow();
     me.removed = [...new Set([...me.removed, ...shown.map(s => s.id)])]; me.added = [];
