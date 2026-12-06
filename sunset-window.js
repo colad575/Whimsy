@@ -188,7 +188,7 @@ export function initLibraryWindow(canvas) {
     const has = shown.length > 0;
     arrows.forEach(a => a.hidden = shown.length < 2);
     adjustBtn.hidden = removeBtn.hidden = !has;
-    if (!has) { caption.textContent = "Click the window to add today's sunset"; return; }
+    if (!has) { caption.textContent = (matchMedia("(hover: none)").matches ? "Tap" : "Click") + " the window to add today's sunset"; return; }
     const s = current(), isToday = s.created_at >= startOfToday().toISOString();
     caption.textContent = `${s.place} · ${isToday ? fmtTime(s.created_at) : fmtDate(s.created_at)}`
       + (shown.length > 1 ? ` · ${index() + 1} of ${shown.length}` : "");

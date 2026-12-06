@@ -15,7 +15,8 @@ export function dock() {
 export function addHint(text, onClick) {
   const b = document.createElement("button");
   b.className = "pill";
-  b.textContent = text;
+  // On touch screens (phones, tablets) "Click the easel…" reads "Tap the easel…"
+  b.textContent = matchMedia("(hover: none)").matches ? text.replace(/^Click\b/, "Tap") : text;
   b.addEventListener("click", onClick);
   dock().append(b);
   return b;
