@@ -4,6 +4,7 @@
 import { isConfigured, listMemories, addMemory, memoryUrl } from "./memories.js";
 import { PENCIL_DEFS } from "./sketch.js";
 import { addHint } from "./ui.js";
+import { makeDraggable, savedLayout } from "./drag.js";
 
 // Positions on the bedroom artwork (rooms/bedroom.jpg is 2560 × 1440)
 const ART = { w: 2560, h: 1440 };
@@ -28,6 +29,8 @@ const css = `
     transition:transform .2s}
   .memory img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 .12vw .3vw #5c1f1f5c);pointer-events:none}
   .memory:hover,.memory:focus-visible{transform:translate(-50%,-50%) rotate(0) scale(1.25);z-index:9;outline:none}
+  .memory.dragging{transform:translate(-50%,-50%) rotate(var(--r)) scale(1.12)}
+  .memwall .lead button{margin-left:6px;padding:3px 10px;background:#fbe6f0;color:inherit;font-size:.8rem}
   .memory.new{animation:stick .7s cubic-bezier(.3,1.5,.5,1)}
   @keyframes stick{from{transform:translate(-50%,-50%) rotate(calc(var(--r) + 20deg)) scale(2);opacity:0}}
 
@@ -202,6 +205,9 @@ export function initMemoryWall(canvas) {
 
   let memories = [], shown = "";
 
+  // Where this visitor has moved memories to (saved in their own browser, see drag.js)
+  const layout = savedLayout("memory-wall-layout");
+
   // Each memory keeps its own spot (by its number); a newer one in the same spot covers an older one
   function renderWall(newId) {
     const bySlot = new Map();
@@ -209,12 +215,13 @@ export function initMemoryWall(canvas) {
     const key = [...bySlot.values()].map(m => m.id).join();
     if (key === shown && !newId) return;
     shown = key;
-    wall.replaceChildren(...[...bySlot].sort((a, b) => a[1].id - b[1].id).map(([s, m]) => {
-      const [x, y, r] = SLOTS[s];
+    const order = ([, m]) => layout.get(m.id)?.z || 0;   // memories moved last sit on top
+    wall.replaceChildren(...[...bySlot].sort((a, b) => order(a) - order(b) || a[1].id - b[1].id).map(([s, m]) => {
+      const [sx, sy, r] = SLOTS[s], x = layout.get(m.id)?.x ?? sx, y = layout.get(m.id)?.y ?? sy;
       const b = document.createElement("button");
       b.className = "memory" + (m.id === newId ? " new" : "");
       b.style.cssText = pctPos(x, y, SIZE, SIZE) + `;--r:${r}deg`;
-      b.setAttribute("aria-label", m.note ? `Memory: ${m.note}` : "Memory");
+      b.setAttribute("aria-label", (m.note ? `Memory: ${m.note}` : "Memory") + ". Drag, or use the arrow keys, to move it.");
       const img = new Image(); img.alt = "";
       // Keep the memory's own shape (a ticket stays long, a postcard stays wide), all about the same size
       img.onload = () => {
@@ -223,7 +230,7 @@ export function initMemoryWall(canvas) {
       };
       img.src = memoryUrl(m.path);
       b.append(img);
-      b.onclick = () => openMemory(m);
+      makeDraggable(b, { canvas, art: ART, layout, id: m.id, onClick: () => openMemory(m) });
       return b;
     }));
   }
@@ -247,7 +254,8 @@ export function initMemoryWall(canvas) {
       <button type="button" class="go add">+ Add a memory</button>
       <button type="button" class="cancel shut">Close</button>
     </div>
-    <p class="lead">Postcards, tickets and little keepsakes, newest first.</p>
+    <p class="lead">Postcards, tickets and little keepsakes, newest first. Drag them around the wall to arrange them.
+      <button type="button" class="tidy" hidden>Put them back</button></p>
     <form class="add-form" hidden>
       <div class="sides">${sideHTML("front", false)}${sideHTML("back", true)}</div>
       <div class="facing" hidden>
@@ -313,11 +321,14 @@ export function initMemoryWall(canvas) {
       q(".side.front .drop").focus();
     }
   }
-  function openWall(addNew = false) { renderArchive(); showForm(addNew); dlg.showModal(); }
+  function openWall(addNew = false) {
+    renderArchive(); showForm(addNew); q(".tidy").hidden = !Object.keys(layout.all()).length; dlg.showModal();
+  }
 
   q(".add").onclick = () => showForm(true);
   q(".back-btn").onclick = () => showForm(false);
   q(".shut").onclick = () => dlg.close();
+  q(".tidy").onclick = () => { layout.clear(); shown = ""; renderWall(); q(".tidy").hidden = true; };
   dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
   form.addEventListener("submit", async e => {
     e.preventDefault();

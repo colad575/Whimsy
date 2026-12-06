@@ -2,16 +2,20 @@
 import { isConfigured, listDoodles, addDoodle, doodleUrl } from "./doodles.js";
 import { PENCIL_DEFS } from "./sketch.js";
 import { addHint } from "./ui.js";
+import { makeDraggable, savedLayout } from "./drag.js";
 
 // Positions on the studio artwork (rooms/studio.jpg is 2560 × 1440)
 const ART = { w: 2560, h: 1440 };
 const EASEL = "2150,600 2425,600 2425,1180 2350,1400 2160,1330 2148,1050";   // clickable outline of the easel
-const CARD = 132;                                                              // size of a pinned doodle
-// Where doodles get pinned: around the edges of the board, so your own drawings stay visible.
-// [centre x, centre y, tilt in degrees]. Add or move spots here.
+const CARD = 150;                                                              // size of a post-it note
+// The post-it notes doodles are drawn on (rooms/postits/), and how much each one is tilted, so the drawing tilts with it
+const NOTES = [{ src: "rooms/postits/pink.webp", tilt: 12 }, { src: "rooms/postits/yellow.webp", tilt: -7 },
+               { src: "rooms/postits/blue.webp", tilt: -2 }, { src: "rooms/postits/green.webp", tilt: 9 }];
+// Where new post-its go on the white sheet: [centre x, centre y]. Around the edges, so the drawings on the
+// sheet stay visible. Add or move spots here. (Visitors can drag them anywhere afterwards.)
 const SLOTS = [
-  [760, 318, -6], [930, 300, 4], [1545, 300, -3], [1775, 318, 5], [1880, 470, -4],
-  [905, 918, 3], [1060, 928, -4], [1215, 916, 5], [1375, 928, -2], [1515, 912, 4], [1740, 930, -5],
+  [790, 380], [960, 370], [1590, 380], [1760, 400], [1760, 590], [790, 590],
+  [880, 810], [1060, 830], [1260, 835], [1460, 825], [1690, 800],
 ];
 const IDEAS = ["silly", "mysterious", "magical", "full of curiosity", "girly", "playful", "absurd",
   "full of joy", "girly & fun", "childlike", "that brings you joy"];
@@ -23,13 +27,14 @@ const fmtWhen = iso => new Date(iso).toLocaleString([], { weekday: "long", month
 
 const css = `
   .studio-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  .doodle-card{position:absolute;padding:0;border:0;background:#fffdf7;cursor:zoom-in;transform:rotate(var(--r));
-    box-shadow:0 .15vw .5vw #5c1f1f33;transition:transform .2s}
-  .doodle-card:hover,.doodle-card:focus-visible{transform:rotate(var(--r)) scale(1.12);z-index:2;outline:none}
-  .doodle-card img{display:block;width:100%;height:100%;padding:8%;object-fit:contain;pointer-events:none}
-  .doodle-card::before{content:"";position:absolute;left:30%;top:-9%;width:40%;height:18%;background:var(--tape);opacity:.75}
+  /* Each doodle is drawn on a post-it note stuck to the white sheet (no tape or pin); drag them around */
+  .doodle-card{position:absolute;padding:0;border:0;background:var(--note) center/contain no-repeat;cursor:zoom-in;
+    transform:translate(-50%,-50%);filter:drop-shadow(0 .12vw .25vw #5c1f1f40);transition:transform .2s}
+  .doodle-card:hover,.doodle-card:focus-visible{transform:translate(-50%,-50%) scale(1.12);z-index:2;outline:none}
+  .doodle-card img{display:block;width:100%;height:100%;padding:19%;object-fit:contain;pointer-events:none;transform:rotate(var(--t))}
+  .doodle-card.dragging{transform:translate(-50%,-50%) scale(1.1);filter:none}
   .doodle-card.new{animation:pin .6s cubic-bezier(.3,1.6,.5,1)}
-  @keyframes pin{from{transform:rotate(calc(var(--r) - 25deg)) scale(2.2);opacity:0}}
+  @keyframes pin{from{transform:translate(-50%,-50%) rotate(-25deg) scale(2.2);opacity:0}}
 
   dialog.popup.draw{width:min(470px,calc(100vw - 24px));padding:22px}
   .draw .idea{display:flex;gap:8px;align-items:center;margin:0 0 12px}
@@ -63,13 +68,18 @@ export function initStudioBoard(canvas) {
   easel.addEventListener("click", openDraw);
   easel.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDraw(); } });
 
-  // Pinned doodles sit above the artwork, below the easel outline
+  // Doodles sit above the artwork, below the easel
   const board = document.createElement("div");
   board.setAttribute("aria-label", "Visitors' doodles");
   canvas.append(board, svg);
 
   // The hint also opens the drawing pop-up (on narrow phone screens the easel can be off-screen)
   addHint("Click the easel to draw something whimsical", () => openDraw());
+
+  // Where this visitor has moved the post-its to (saved in their own browser, see drag.js)
+  const layout = savedLayout("studio-board-layout");
+  const tidy = addHint("Put the notes back", () => { layout.clear(); shown = ""; refresh(); tidy.hidden = true; });
+  tidy.hidden = !Object.keys(layout.all()).length;
 
   // ---- Showing doodles on the board
   let shown = "";
@@ -80,16 +90,19 @@ export function initStudioBoard(canvas) {
     const key = [...bySlot.values()].map(d => d.id).join();
     if (key === shown) return;
     shown = key;
-    const tapes = ["#f6b5cf", "#bfe3f0", "#f7e08a", "#c9e6b8", "#d9c4f2"];
-    board.replaceChildren(...[...bySlot].sort((a, b) => a[1].id - b[1].id).map(([s, d]) => {
-      const [x, y, r] = SLOTS[s];
+    const order = ([, d]) => layout.get(d.id)?.z || 0;   // notes moved last sit on top
+    board.replaceChildren(...[...bySlot].sort((a, b) => order(a) - order(b) || a[1].id - b[1].id).map(([s, d]) => {
+      const [sx, sy] = SLOTS[s], x = layout.get(d.id)?.x ?? sx, y = layout.get(d.id)?.y ?? sy;
+      const note = NOTES[d.id % NOTES.length];
       const b = document.createElement("button");
-      b.className = "doodle-card" + (d.id === newId ? " new" : "");
-      b.style.cssText = pct(x - CARD / 2, y - CARD / 2, CARD, CARD) + `;--r:${r}deg;--tape:${tapes[d.id % tapes.length]}`;
-      b.setAttribute("aria-label", `Doodle: ${d.title || "untitled"}`);
+      b.className = "doodle-card" + (d.id === newId ? " new" : ""); b.dataset.id = d.id;
+      b.style.cssText = pct(x, y, CARD, CARD) + `;--note:url(${note.src});--t:${note.tilt}deg`;
+      b.setAttribute("aria-label", `Doodle: ${d.title || "untitled"}. Drag, or use the arrow keys, to move it; drag its corner, or press + and −, to resize it.`);
       const img = new Image(); img.src = doodleUrl(d.path); img.alt = "";
       b.append(img);
-      b.onclick = () => openViewer(d);
+      makeDraggable(b, { canvas, art: ART, layout, id: d.id, onClick: () => openViewer(d),
+        resize: { min: .6, max: 2.5, setScale: k => { b.style.width = `${CARD * k / ART.w * 100}%`; b.style.height = `${CARD * k / ART.h * 100}%`; } } });
+      b.addEventListener("pointerup", () => setTimeout(() => tidy.hidden = !Object.keys(layout.all()).length, 0), true);
       return b;
     }));
   }

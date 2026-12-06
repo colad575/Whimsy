@@ -55,20 +55,17 @@ const css = `
 
   dialog.popup.eight{background:transparent;box-shadow:none;padding:10px;width:auto;overflow:visible;text-align:center}
   dialog.popup.eight::backdrop{background:#2a1030aa}
-  .eight .ball{position:relative;width:min(360px,80vw,62vh);aspect-ratio:1;margin:0 auto;border-radius:50%;
-    background:radial-gradient(circle at 34% 28%,#6b6b82 0,#2b2b3a 22%,#0d0d14 62%,#000 100%);
-    box-shadow:0 30px 60px #0007,inset -12px -18px 40px #000a;display:grid;place-items:center}
-  .eight .ball::after{content:"";position:absolute;left:20%;top:12%;width:26%;height:16%;border-radius:50%;
-    background:radial-gradient(#ffffff55,#fff0 70%);transform:rotate(-25deg)}
-  .eight .window{width:64%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
-    background:radial-gradient(circle,#1c2266 0,#0a0c35 60%,#04051a 100%);box-shadow:inset 0 0 0 6px #23243a,inset 0 8px 24px #000c}
-  .eight .tri{position:relative;width:90%;aspect-ratio:1.08;
-    background:linear-gradient(#3e5fe0,#2a3fb4);clip-path:polygon(0 0,100% 0,50% 100%);
+  /* The ball is the artwork (rooms/magic8-ball.webp); the fortune appears on its pink triangle */
+  .eight .ball{position:relative;width:min(380px,82vw,64vh);aspect-ratio:900/897;margin:0 auto;cursor:pointer;
+    filter:drop-shadow(0 26px 40px #0007)}
+  .eight .ball img{display:block;width:100%;height:100%;pointer-events:none;user-select:none}
+  /* the triangle on the artwork: corners at (27.2%, 28.6%), (75.9%, 28.6%) and (51.3%, 65.4%) */
+  .eight .tri{position:absolute;left:27.2%;top:28.6%;width:48.7%;height:36.8%;
     transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1)}
   /* the words sit in the wide top part of the triangle and shrink to fit */
-  .eight .msg{position:absolute;left:22%;right:22%;top:5%;height:42%;display:flex;align-items:center;justify-content:center;
-    text-align:center;color:#e8efff;font-weight:800;line-height:1.18;overflow:hidden}
-  .eight .tri.hide{opacity:0;transform:translateY(18%) scale(.85)}
+  .eight .msg{position:absolute;left:21%;right:21%;top:6%;height:44%;display:flex;align-items:center;justify-content:center;
+    text-align:center;color:#fff;font-weight:800;line-height:1.18;overflow:hidden;text-shadow:0 1px 3px #8a2f5a99}
+  .eight .tri.hide{opacity:0;transform:translateY(10%) scale(.9)}
   .eight .ball.shake{animation:shake .7s cubic-bezier(.36,.07,.19,.97)}
   @keyframes shake{10%,90%{transform:translate(-4px,2px) rotate(-3deg)}20%,80%{transform:translate(7px,-3px) rotate(4deg)}
     30%,50%,70%{transform:translate(-11px,4px) rotate(-6deg)}40%,60%{transform:translate(11px,-4px) rotate(6deg)}}
@@ -93,7 +90,7 @@ export function initMagic8(canvas) {
   dlg.className = "popup eight";
   dlg.setAttribute("aria-label", "Magic 8 ball");
   dlg.innerHTML = `
-    <div class="ball"><div class="window"><div class="tri hide"><div class="msg" aria-live="polite"></div></div></div></div>
+    <div class="ball"><img src="rooms/magic8-ball.webp" alt=""><div class="tri hide"><div class="msg" aria-live="polite"></div></div></div>
     <p class="label">Your whimsical fortune</p>
     <div class="row">
       <button type="button" class="cancel again">Shake again</button>
