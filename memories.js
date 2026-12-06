@@ -31,7 +31,9 @@ export async function addMemory(shown, other, note) {
   const supabase = await db();
   const path = await upload(supabase, shown);
   const back = other ? await upload(supabase, other) : null;
-  let { data, error } = await supabase.from("memories").insert({ path, back, note: note || null }).select().single();
+  const row = { path, note: note || null };
+  if (back) row.back = back;   // only send "back" when there is one, so the wall works even before that column exists
+  let { data, error } = await supabase.from("memories").insert(row).select().single();
   if (error && back) {
     console.warn("Couldn't save the other side. Add the \"back\" column (see SUPABASE-SETUP.md).", error);
     ({ data, error } = await supabase.from("memories").insert({ path, note: note || null }).select().single());

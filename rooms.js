@@ -13,6 +13,6 @@ window.HOUSE = { src: "house.jpg", w: 1920, h: 2500 };
 window.ROOMS = {
   studio:  { title: "The Studio",       art: "rooms/studio.jpg",  box: [500, 1245, 465, 175] },
   living:  { title: "The Living Room",  art: "rooms/living.jpg",  box: [960, 1245, 455, 175] },
-  library: { title: "The Library",      art: "rooms/library.jpg", box: [330, 1450, 450, 320] },
-  bedroom: { title: "The Bedroom",      art: "rooms/bedroom.jpg", box: [1130, 1450, 465, 320] },
+  bedroom: { title: "The Bedroom",      art: "rooms/bedroom.jpg", box: [330, 1450, 450, 320] },
+  library: { title: "The Library",      art: "rooms/library.jpg", box: [1130, 1450, 465, 320] },
 };
