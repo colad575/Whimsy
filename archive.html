@@ -29,6 +29,9 @@
     figcaption b{display:block;font-size:1rem;overflow-wrap:anywhere}
     figcaption span{font-size:.88rem;font-weight:600;opacity:.75}
     .note{padding:40px 0;font-size:1.05rem;font-weight:600}
+    .put{display:block;margin-top:10px;font:inherit;font-weight:700;font-size:.85rem;border:0;border-radius:999px;
+      padding:7px 14px;background:#fbe6f0;color:inherit;cursor:pointer}
+    .put:hover{background:#f6d3e2}
   </style>
 </head>
 <body>
@@ -38,12 +41,12 @@
   </nav>
   <main>
     <h1>Sunset Archive</h1>
-    <p class="lead">Every sunset shared through the library window, newest first.</p>
+    <p class="lead">Every sunset shared through the library window, newest first. Put any of them back in your window.</p>
     <div id="list"><p class="note">Loading sunsets…</p></div>
   </main>
 
   <script type="module">
-    import { isConfigured, listSunsets, photoUrl, fmtTime, fmtDate } from "./sunsets.js";
+    import { isConfigured, listSunsets, photoUrl, fmtTime, fmtDate, addToMyWindow } from "./sunsets.js";
     const list = document.getElementById("list");
     const note = text => { const p = document.createElement("p"); p.className = "note"; p.textContent = text; list.replaceChildren(p); };
 
@@ -77,7 +80,10 @@
             const cap = document.createElement("figcaption");
             const b = document.createElement("b"); b.textContent = s.place;
             const t = document.createElement("span"); t.textContent = fmtTime(s.created_at);
-            cap.append(b, t);
+            const put = document.createElement("button");
+            put.className = "put"; put.textContent = "Put in my window";
+            put.onclick = () => { addToMyWindow(s.id); location.href = `room.html?r=library&show=${s.id}`; };
+            cap.append(b, t, put);
             fig.append(a, cap);
             return fig;
           }));

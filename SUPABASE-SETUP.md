@@ -128,9 +128,12 @@ These two values are safe to publish: the rules above only let visitors view and
 If someone uploads something that shouldn't be there:
 1. **Table Editor** → `sunsets` (or `doodles` / `outfits` / `memories`) → find the row (check its `place`/`title`/`note` and `path`) → delete it.
 2. **Storage** → `sunsets` (or `doodles` / `outfits` / `memories`) → open the date folder → delete the file with the same name.
+   For a sunset, also delete the `.full.jpg` file with the same name (the whole, uncropped photo), if there is one.
 
 ## Notes
 - The studio board shows the newest doodles, pinned around the edge of the board (spots are listed in `doodle-board.js`).
 - The window shows the sunsets uploaded since midnight in the visitor's own time zone; the archive shows them all.
+- Each new sunset is stored twice: cut to the window's shape (`name.jpg`, what everyone sees) and whole (`name.full.jpg`, so visitors can re-frame it).
+- Moving/zooming a sunset, putting archive sunsets in the window and removing them only change that visitor's own window (saved in their browser).
 - Photos are shrunk to at most 1920 px and re-saved before upload, which also removes hidden photo data like GPS location.
 - Free Supabase projects pause after a week without any visits; open the Supabase dashboard to wake it up.
