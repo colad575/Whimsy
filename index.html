@@ -37,7 +37,20 @@
       88%{transform:rotate(calc(var(--a) * -.3))}
     }
 
+    /* Geese gliding across the sky behind the house. Each one flaps through the 4 frames of birds/goose-flap.webp
+       (up, middle, down, middle) while it drifts left to right and bobs a little.
+       top = height on the page, --w = size, --d = seconds to cross, --delay = start offset, --f = seconds per flap */
+    .geese{position:absolute;inset:0;pointer-events:none;z-index:1}
+    .goose{position:absolute;left:0;width:var(--w);opacity:var(--o,.85);
+      animation:drift var(--d) linear infinite;animation-delay:var(--delay)}
+    .goose i{display:block;aspect-ratio:345/420;background:url(birds/goose-flap.webp) 0 0/400% 100% no-repeat;
+      animation:flap var(--f,.9s) steps(4) infinite, bob 6s ease-in-out infinite;animation-delay:var(--fd,0s)}
+    @keyframes flap{to{background-position-x:133.333%}}
+    @keyframes bob{0%,100%{translate:0 0}50%{translate:0 18%}}
+
     @media (prefers-reduced-motion: reduce){
+      .goose{animation:none;transform:translateX(var(--rest,30cqw))}
+      .goose i{animation:none}
       .cloud{animation:none;transform:translateX(var(--rest,20cqw))}
       .tree{animation:none}
     }
@@ -76,6 +89,14 @@
       <div class="cloud" style="top:60%; --w:20cqw;--d:140s;--delay:-90s; --o:.8; --rest:0cqw"><img src="clouds/cloud-3.webp" alt=""></div>
       <div class="cloud" style="top:80%; --w:28cqw;--d:200s;--delay:-130s;--o:.9; --rest:10cqw"><img src="clouds/cloud-2.webp" alt=""></div>
       <div class="cloud" style="top:92%; --w:24cqw;--d:160s;--delay:-60s; --o:.85;--rest:65cqw"><img src="clouds/cloud-1.webp" alt=""></div>
+    </div>
+
+    <!-- Geese flying behind the house: a little flock up high and a lone one lower down -->
+    <div class="geese" aria-hidden="true">
+      <div class="goose" style="top:9%;  --w:4.2cqw;--d:70s;--delay:-12s;  --rest:62cqw"><i style="--f:.95s"></i></div>
+      <div class="goose" style="top:11.5%;--w:3.6cqw;--d:70s;--delay:-14.5s;--rest:56cqw;--o:.75"><i style="--f:1s;--fd:-.3s"></i></div>
+      <div class="goose" style="top:7.5%; --w:3.4cqw;--d:70s;--delay:-16s;  --rest:52cqw;--o:.7"><i style="--f:.9s;--fd:-.6s"></i></div>
+      <div class="goose" style="top:47%; --w:3.8cqw;--d:85s;--delay:-55s;  --rest:8cqw;--o:.8"><i style="--f:1.05s;--fd:-.4s"></i></div>
     </div>
 
     <!-- The house, on the 1920 × 2500 grid of the artwork -->
