@@ -37,6 +37,17 @@
       88%{transform:rotate(calc(var(--a) * -.3))}
     }
 
+    /* The roof cat's tail: a lazy swish now and then, pivoting where it meets the body */
+    .cat-tail{transform-box:view-box;transform-origin:544px 1191px;animation:swish 6s ease-in-out infinite}
+    @keyframes swish{
+      0%,40%,100%{transform:rotate(0)}
+      50%{transform:rotate(9deg)}
+      58%{transform:rotate(-5deg)}
+      66%{transform:rotate(7deg)}
+      76%{transform:rotate(-3deg)}
+      86%{transform:rotate(1deg)}
+    }
+
     /* Geese gliding across the sky behind the house. Each one flaps through the 4 frames of birds/goose-flap.webp
        (up, middle, down, middle) while it drifts left to right and bobs a little.
        top = height on the page, --w = size, --d = seconds to cross, --delay = start offset, --f = seconds per flap */
@@ -53,6 +64,7 @@
       .goose i{animation:none}
       .cloud{animation:none;transform:translateX(var(--rest,20cqw))}
       .tree{animation:none}
+      .cat-tail{animation:none}
     }
 
     /* Rooms you can click: a light pink pencil-sketch outline appears on hover */
@@ -124,7 +136,9 @@
                style="--ox:341px;--oy:1800px;--a:1.1deg;--d:7s"/>
         <image class="tree" href="layers/tree-right.webp?v=4" x="1253" y="782" width="625" height="697"
                style="--ox:1470px;--oy:1480px;--a:-1.4deg;--d:8.5s;--delay:-1.2s"/>
-        <image href="layers/house.webp?v=8" x="0" y="0" width="1920" height="2500"/>
+        <image href="layers/house.webp?v=9" x="0" y="0" width="1920" height="2500"/>
+        <!-- The cat on the roof swishes its tail -->
+        <image class="cat-tail" href="layers/cat-tail.webp?v=1" x="500" y="1158" width="56" height="44"/>
       </g>
 
       <g class="spot" data-room="studio" tabindex="0" role="link">
