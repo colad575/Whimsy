@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manifesto · Diya Colaco's Duniya</title>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <style>
+    *{box-sizing:border-box}
+    html{background:#d36993;overflow-x:clip}
+    body{margin:0;min-height:100vh;color:#e9f4f5;font-family:"Feroniapi",ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
+      animation:in .45s ease-out both}
+    @keyframes in{from{opacity:0}to{opacity:1}}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+    nav{position:fixed;top:16px;left:16px;z-index:20}
+    .pill{display:inline-block;background:#fff;color:#5c1f1f;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;
+      font-size:.95rem;text-decoration:none;box-shadow:0 4px 14px #0002}
+    .pill:hover{background:#fbe6f0}
+    .hint{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;white-space:nowrap;
+      transition:opacity .6s}
+    .hint.gone{opacity:0}
+
+    /* ---- Big screens: laid out exactly like the artwork (a 4359 × 3735 grid; --x --y --w --h are in its pixels) */
+    .sheet{position:relative;width:min(100%,1700px);margin:0 auto;aspect-ratio:4359/3735;container-type:inline-size}
+    .sheet > *{position:absolute;left:calc(var(--x) / 4359 * 100%);top:calc(var(--y) / 3735 * 100%);
+      width:calc(var(--w) / 4359 * 100%);height:calc(var(--h) / 3735 * 100%);margin:0}
+    .ornament{display:block;object-fit:contain}
+    .intro{text-align:center;font-size:1.2cqw;line-height:1.42;display:flex;align-items:center;justify-content:center}
+
+    .box{border:max(1px,.06cqw) solid #e9f4f5;display:flex;flex-direction:column;justify-content:center;align-items:center;
+      text-align:center;padding:0 1.6cqw;outline:none;z-index:1}
+    .box h2{font-size:1.02cqw;line-height:1.35;margin:0;font-weight:normal;-webkit-text-stroke:.035cqw currentColor;color:#fff}
+    .box p{font-size:.94cqw;line-height:1.43;margin:0}
+
+    /* ---- The window over each box: the picture split into two shutters that swing open towards you */
+    .win{position:absolute;inset:-.45cqw;perspective:90cqw;pointer-events:none}
+    .win i{position:absolute;top:0;bottom:0;width:50%;background:var(--img) no-repeat;background-size:200% 100%;
+      transition:transform .75s cubic-bezier(.3,.75,.3,1), filter .75s;filter:drop-shadow(0 .3cqw .5cqw #5c1f1f40)}
+    .win .l{left:0;background-position:0 0;transform-origin:0 50%}
+    .win .r{right:0;background-position:100% 0;transform-origin:100% 50%}
+    .box.open{z-index:3}
+    .box.open .l{transform:rotateY(-108deg);filter:brightness(.8) drop-shadow(0 .3cqw .5cqw #5c1f1f40)}
+    .box.open .r{transform:rotateY(108deg);filter:brightness(.8) drop-shadow(0 .3cqw .5cqw #5c1f1f40)}
+    @media (hover: hover){
+      .box{cursor:default}
+      .box:hover,.box:focus-visible{z-index:3}
+      .box:hover .l,.box:focus-visible .l{transform:rotateY(-108deg);filter:brightness(.8) drop-shadow(0 .3cqw .5cqw #5c1f1f40)}
+      .box:hover .r,.box:focus-visible .r{transform:rotateY(108deg);filter:brightness(.8) drop-shadow(0 .3cqw .5cqw #5c1f1f40)}
+    }
+    @media (prefers-reduced-motion: reduce){
+      body{animation:none}
+      .win i{transition:opacity .3s}
+      .box.open .win i{transform:none;opacity:0}
+      @media (hover: hover){.box:hover .win i,.box:focus-visible .win i{transform:none;opacity:0}}
+    }
+
+    /* ---- Smaller screens: the same boxes, one after another, with text big enough to read */
+    @media (max-width: 1180px){
+      .sheet{aspect-ratio:auto;width:min(100% - 32px, 760px);padding:76px 0 60px;display:grid;
+        grid-template-columns:1fr 1fr;gap:22px}
+      .sheet > *{position:relative;left:auto;top:auto;width:auto;height:auto}
+      .ornament{grid-column:1/-1;justify-self:center;width:min(70%,420px)}
+      .intro{grid-column:1/-1;font-size:1.05rem;padding:4px 0 10px}
+      .box{padding:26px 22px;min-height:230px;border-width:1px}
+      .box h2{font-size:1.05rem;-webkit-text-stroke:.4px currentColor}
+      .box p{font-size:.95rem}
+      .win{inset:-5px;perspective:1100px}
+      .win i{filter:drop-shadow(0 4px 8px #5c1f1f40)}
+      .box.open .l,.box.open .r{filter:brightness(.8)}
+    }
+    @media (max-width: 620px){
+      .sheet{grid-template-columns:1fr;gap:20px}
+      .box{min-height:200px}
+      nav{top:12px;left:12px}
+      /* on a narrow screen the shutters would swing over the edges, so they open less */
+      .box.open .l{transform:rotateY(-90deg)} .box.open .r{transform:rotateY(90deg)}
+    }
+  </style>
+</head>
+<body>
+  <nav><a class="pill" href="index.html">← House</a></nav>
+  <div class="pill hint" id="hint">Hover over a window to open it</div>
+
+  <h1 class="sr">Diya Colaco's manifesto of whimsy</h1>
+  <main class="sheet">
+    <img class="ornament" src="manifesto/ornament-top.webp" alt="" style="--x:1514;--y:167;--w:1262;--h:390">
+
+    <p class="intro" style="--x:930;--y:600;--w:2500;--h:250">Taking a break from predictability, a break from the constant stream of bad news, a break from productivity and logic and a chance to just exist as one is. To be whimsical is not to follow a coherent idea or set of rules but to follow fluidity and one’s own “whims”.</p>
+
+    <article class="box" tabindex="0" style="--x:424;--y:988;--w:1112;--h:694">
+      <div class="win" aria-hidden="true" style="--img:url(manifesto/window-d.webp)"><i class="l"></i><i class="r"></i></div>
+      <h2>1. Spark Joy</h2>
+      <p>I’d argue joy is one of the few honest counters to capitalism. The less joy we feel, the more we try to fill the void by consuming. Seek joy in the things you dedicate yourself to, or there’s no point in doing them. Taking joy seriously as a measure of good work also pushes back on the hierarchy that ranks “serious” work above “frivolous” work, a deeply sexist framework.</p>
+    </article>
+
+    <article class="box" tabindex="0" style="--x:1623;--y:929;--w:1112;--h:751">
+      <div class="win" aria-hidden="true" style="--img:url(manifesto/window-b.webp)"><i class="l"></i><i class="r"></i></div>
+      <h2>2. Be Unpredictable</h2>
+      <p>Being predictable is a way of being managed. Routine, productivity culture, and the male gaze all work by making people moldable, easy to schedule, sort, and look at. Unpredictability is a refusal to be controlled. Go to the park near your house you’ve never made time for, wear the outfit you thought was too much, start the hobby you think you’ll be bad at. Let intuition take the lead and leave some things to fate.</p>
+    </article>
+
+    <article class="box" tabindex="0" style="--x:2822;--y:1001;--w:1113;--h:624">
+      <div class="win" aria-hidden="true" style="--img:url(manifesto/window-a.webp)"><i class="l"></i><i class="r"></i></div>
+      <h2>3. Be Unserious</h2>
+      <p>Seriously though, nothing is that deep. “Serious” is a status claim, and the question is always who gets to make it. Being unserious about small things leaves room to be serious about the things that matter, and it challenges the idea that work has to look cold, technical, or masculine.</p>
+    </article>
+
+    <article class="box" tabindex="0" style="--x:424;--y:1753;--w:1112;--h:694">
+      <div class="win" aria-hidden="true" style="--img:url(manifesto/window-a.webp)"><i class="l"></i><i class="r"></i></div>
+      <h2>4. Touch Grass</h2>
+      <p>Get off the screens! (Rich coming from someone writing this on a screen :)) That contradiction is part of the point though. Working between design and technology, an insider to one and an outsider to the other, I’m critiquing a medium I’m still inside. Being honest about that position matters more to me than pretending to stand outside it.</p>
+    </article>
+
+    <article class="box" tabindex="0" style="--x:1623;--y:1747;--w:1112;--h:752">
+      <div class="win" aria-hidden="true" style="--img:url(manifesto/window-c.webp)"><i class="l"></i><i class="r"></i></div>
+      <h2>5. Expect the Unexpected</h2>
+      <p>The idea of being unique is arguably redundant now, since everything there is to say and do has already been said and done. The only thing that remains is being authentic to yourself. The moments outside capitalism’s productivity “logic” when we can simply be. Whims aren’t random. They come from where you’ve been, what you’ve loved, and what you were told was too much.</p>
+    </article>
+
+    <article class="box" tabindex="0" style="--x:2822;--y:1696;--w:1113;--h:562">
+      <div class="win" aria-hidden="true" style="--img:url(manifesto/window-a.webp)"><i class="l"></i><i class="r"></i></div>
+      <h2>6. Girls Just Wanna Have Fun</h2>
+      <p>Design for the girlies. A female gaze looks from the position of those who are usually looked at. If you have the misfortune of being born a man, try to think like a girlie, which is to say, try to see from a perspective you’ve been taught to overlook.</p>
+    </article>
+
+    <article class="box" tabindex="0" style="--x:424;--y:2517;--w:1112;--h:521">
+      <div class="win" aria-hidden="true" style="--img:url(manifesto/window-a.webp)"><i class="l"></i><i class="r"></i></div>
+      <h2>7. Slow Down</h2>
+      <p>I’ve always been told I speak really slowly. I don’t hear it, but I do believe it’s the slow life calling me. Slowness resists the demand to always be productive. Give things time, have patience, and get your dopamine from reality.</p>
+    </article>
+
+    <article class="box" tabindex="0" style="--x:1623;--y:2568;--w:1112;--h:529">
+      <div class="win" aria-hidden="true" style="--img:url(manifesto/window-d.webp)"><i class="l"></i><i class="r"></i></div>
+      <h2>8. Play Play Play</h2>
+      <p>Recreate the magic of childhood, real or imagined. “Imagined” matters, because not everyone had a childhood with room for play. Play lowers the barrier to entry, which is why it works as a way into unfamiliar fields.</p>
+    </article>
+
+    <article class="box" tabindex="0" style="--x:2822;--y:2327;--w:1113;--h:698">
+      <div class="win" aria-hidden="true" style="--img:url(manifesto/window-d.webp)"><i class="l"></i><i class="r"></i></div>
+      <h2>9. Create Safe Spaces</h2>
+      <p>Build community, reach out, embarrass yourself, inconvenience yourself, and maybe you’ll build something beautiful. Safety is built collectively and has to be maintained, and a welcoming space can still exclude people. We’re all doing this life for the first time, so we might as well do it together, and keep asking who isn’t in the room yet.</p>
+    </article>
+
+    <img class="ornament" src="manifesto/ornament-bottom.webp" alt="" style="--x:1514;--y:3177;--w:1262;--h:390">
+  </main>
+
+  <script>
+    // Hovering opens a window (CSS does that). Touch screens have no hover, so a tap opens one and closes the rest.
+    const hint = document.getElementById("hint");
+    const touch = matchMedia("(hover: none)").matches;
+    if (touch) hint.textContent = "Tap a window to open it";
+    setTimeout(() => hint.classList.add("gone"), 4000);
+    if (touch) {
+      const boxes = [...document.querySelectorAll(".box")];
+      boxes.forEach(b => b.addEventListener("click", () => {
+        const opening = !b.classList.contains("open");
+        boxes.forEach(o => o.classList.remove("open"));
+        if (opening) b.classList.add("open");
+        hint.classList.add("gone");
+      }));
+      document.addEventListener("click", e => { if (!e.target.closest(".box")) boxes.forEach(o => o.classList.remove("open")); });
+    }
+    addEventListener("keydown", e => { if (e.key === "Escape") location.href = "index.html"; });
+  </script>
+</body>
+</html>
