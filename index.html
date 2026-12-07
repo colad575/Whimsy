@@ -72,6 +72,7 @@
     .spot .area{fill:transparent;stroke:#ffc4da;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;
       opacity:0;transition:opacity .25s;filter:url(#pencil)}
     .spot:hover .area,.spot:focus-visible .area{opacity:1}
+    .spot.name:hover .area{opacity:0}   /* the name is a link without an outline (keyboard focus still shows one) */
 
     .tag,.hint{position:fixed;z-index:10;pointer-events:none;background:#fff;color:#5c1f1f;font-weight:700;
       border-radius:999px;box-shadow:0 4px 14px #0002;white-space:nowrap}
@@ -142,7 +143,7 @@
       </g>
 
       <!-- The name at the top leads to the manifesto -->
-      <a class="spot" href="manifesto.html" data-label="My manifesto" aria-label="Diya Colaco: read my manifesto">
+      <a class="spot name" href="manifesto.html" aria-label="Diya Colaco: read my manifesto">
         <rect class="area" x="372" y="100" width="1136" height="490" rx="80"/>
       </a>
       <g class="spot" data-room="studio" tabindex="0" role="link">
@@ -204,7 +205,8 @@
 
     function showTag(spot) {
       const b = spot.getBoundingClientRect();
-      tag.textContent = spot.dataset.label || ROOMS[spot.dataset.room].title;
+      if (!spot.dataset.room) return;     // the name has no label
+      tag.textContent = ROOMS[spot.dataset.room].title;
       tag.style.left = (b.left + b.width / 2) + "px";
       tag.style.top = Math.max(b.top, 50) + "px";
       tag.classList.add("on");
